@@ -69,3 +69,14 @@ SELECT COALESCE(MAX(Update_Seq), 0) + 1 AS Next_Seq
 FROM   Status_Update
 WHERE  Emergency_ID = ?
 FOR UPDATE;
+
+-- Q7. Mandatory evacuation zones per emergency, with total people affected
+SELECT  e.Emergency_ID, e.Name AS Emergency,
+        COUNT(*)                                             AS Mandatory_Zones,
+        GROUP_CONCAT(z.Name ORDER BY z.Zone_No SEPARATOR ', ') AS Zones,
+        SUM(z.Est_Population)                                AS Total_Est_Population
+FROM    Evacuation_Zone z
+JOIN    Emergency e ON e.Emergency_ID = z.Emergency_ID
+WHERE   z.Status = 'Mandatory'
+GROUP BY e.Emergency_ID, e.Name
+ORDER BY Total_Est_Population DESC;
