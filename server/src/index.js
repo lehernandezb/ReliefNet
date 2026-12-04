@@ -10,6 +10,7 @@ import dispatchRoutes from './routes/dispatch.routes.js';
 import emergencyRoutes from './routes/emergencies.routes.js';
 import facilityRoutes from './routes/facilities.routes.js';
 import helpRequestRoutes from './routes/helpRequests.routes.js';
+import medicalRoutes from './routes/medical.routes.js';
 import resourceRoutes from './routes/resources.routes.js';
 import teamRoutes from './routes/teams.routes.js';
 import responderRoutes from './routes/responders.routes.js';
@@ -40,6 +41,7 @@ app.use('/api/agencies', agencyRoutes);
 app.use('/api/responders', responderRoutes);
 app.use('/api/volunteers', volunteerRoutes);
 app.use('/api/victims', victimRoutes);
+app.use('/api/people', medicalRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorHandler);
