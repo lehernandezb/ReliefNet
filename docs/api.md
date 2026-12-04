@@ -74,7 +74,7 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/victims/:personId` | Dispatcher, Admin | Same victim fields. Marks an **existing** person (e.g. a volunteer) as a victim. 409 if already a victim |
 | PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge (#8) |
 
-Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise).
+Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise). `emergencyId` must exist (400). Changing `evacStatus` of an Admitted victim is 409 (discharge first, #8).
 
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
