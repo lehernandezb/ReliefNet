@@ -83,7 +83,7 @@ Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from
 |---|---|---|---|
 | GET | `/people/:personId/medical` | Dispatcher, Admin | That person's records, newest first, with the holding facility's name |
 | POST | `/people/:personId/medical` | Dispatcher, Admin | `{ medicalCondition?, allergy?, medication?, mobilityNeeds? }` (at least one). `Info_Number` = next number **for that person** (locks the Person row, then `MAX()+1 … FOR UPDATE`). `Facility_ID` = the facility the person is currently admitted to. 404 if no such person |
-| DELETE | `/people/:personId/medical/:infoNumber` | Admin | 404 if no such record. Deleting the Person deletes their records (`ON DELETE CASCADE`) |
+| DELETE | `/people/:personId/medical/:infoNumber` | Admin | 404 if no such record. Deleting the Person deletes their records (`ON DELETE CASCADE`). Deleting a person's highest-numbered record lets that number be reused by the next record (partial key only has to be unique per person) |
 
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
