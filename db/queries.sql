@@ -80,3 +80,14 @@ LEFT JOIN Person p        ON p.Person_ID = t.Leader_ID
 LEFT JOIN Team_Member tm  ON tm.Team_ID = t.Team_ID
 GROUP BY t.Team_ID, t.Team_Name, a.Name, p.First_Name, p.Last_Name
 ORDER BY t.Team_Name;
+
+-- Q9. Mandatory evacuation zones per emergency, with total people affected
+SELECT  e.Emergency_ID, e.Name AS Emergency,
+        COUNT(*)                                             AS Mandatory_Zones,
+        GROUP_CONCAT(z.Name ORDER BY z.Zone_No SEPARATOR ', ') AS Zones,
+        SUM(z.Est_Population)                                AS Total_Est_Population
+FROM    Evacuation_Zone z
+JOIN    Emergency e ON e.Emergency_ID = z.Emergency_ID
+WHERE   z.Status = 'Mandatory'
+GROUP BY e.Emergency_ID, e.Name
+ORDER BY Total_Est_Population DESC;
