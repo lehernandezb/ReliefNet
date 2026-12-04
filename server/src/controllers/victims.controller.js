@@ -77,10 +77,11 @@ function failIfError(result) {
 }
 
 export async function admit(req, res) {
+  const personId = personIdFrom(req);
   const facilityId = Number(req.body.facilityId);
   if (!facilityId) throw new HttpError(400, 'facilityId is required');
   const result = await withTransaction(async (conn) => {
-    const r = await q.admitVictim(conn, Number(req.params.personId), facilityId);
+    const r = await q.admitVictim(conn, personId, facilityId);
     failIfError(r);
     return r;
   });
@@ -88,8 +89,9 @@ export async function admit(req, res) {
 }
 
 export async function discharge(req, res) {
+  const personId = personIdFrom(req);
   const result = await withTransaction(async (conn) => {
-    const r = await q.dischargeVictim(conn, Number(req.params.personId));
+    const r = await q.dischargeVictim(conn, personId);
     failIfError(r);
     return r;
   });
