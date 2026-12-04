@@ -47,9 +47,9 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/teams` | Admin | `{ teamName, specialty?, agencyId, location?, latitude?, longitude?, size? }` — starts Available with no leader |
 | PATCH | `/teams/:id` | Admin, Dispatcher | `{ teamName?, specialty?, status?, location?, latitude?, longitude?, size? }` — status is Available \| Off Duty only (Deployed is set by dispatch). 409 if the team has an active assignment |
 | GET | `/teams/:id/members` | Admin, Dispatcher | Responders on the team (name, rank, certification, `Is_Leader`) |
-| POST | `/teams/:id/members` | Admin | `{ personId }` — 409 if already a member |
+| POST | `/teams/:id/members` | Admin | `{ personId }` — 409 if already a member or from a different agency than the team |
 | DELETE | `/teams/:id/members/:personId` | Admin | 409 "Assign a new leader first" if they lead this team |
-| PATCH | `/teams/:id/leader` | Admin | `{ personId }` — adds them as a member if needed, then sets the leader (one transaction). 409 if they already lead another team |
+| PATCH | `/teams/:id/leader` | Admin | `{ personId }` — adds them as a member if needed, then sets the leader (one transaction). 409 if they already lead another team or are from a different agency |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |

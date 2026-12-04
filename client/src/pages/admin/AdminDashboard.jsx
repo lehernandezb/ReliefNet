@@ -121,6 +121,7 @@ function TeamsTab() {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const [statusError, setStatusError] = useState('')
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
   const num = (v) => (v === '' ? null : Number(v))
 
@@ -143,11 +144,12 @@ function TeamsTab() {
   }
 
   async function setStatus(team, status) {
+    setStatusError('')
     try {
       await api.patch(`/teams/${team.Team_ID}`, { status })
       teams.reload()
     } catch (err) {
-      alert(err.message)
+      setStatusError(`${team.Team_Name}: ${err.message}`)
     }
   }
 
@@ -167,6 +169,7 @@ function TeamsTab() {
         <button type="submit">Add team</button>
         {error && <p className="error">{error}</p>}
       </form>
+      {statusError && <p className="error">{statusError}</p>}
       <DataTable rows={teams.data} columns={[
         { key: 'Team_Name', label: 'Team', render: (t) => (
           <button className="small secondary" onClick={() => setSelected(t)}>{t.Team_Name}</button>) },

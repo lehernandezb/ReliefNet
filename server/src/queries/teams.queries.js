@@ -68,17 +68,26 @@ export async function listMembers(teamId) {
   return rows;
 }
 
-/** Lock the team row and read its current leader (call inside a transaction) */
+/** Lock the team row and read its current leader and agency (call inside a transaction) */
 export async function lockTeam(conn, teamId) {
   const [rows] = await conn.query(
-    'SELECT Team_ID, Leader_ID FROM Response_Team WHERE Team_ID = ? FOR UPDATE',
+    'SELECT Team_ID, Leader_ID, Agency_ID FROM Response_Team WHERE Team_ID = ? FOR UPDATE',
     [teamId]
   );
   return rows[0];
 }
 
-export async function addMember(teamId, personId) {
-  await pool.query('INSERT INTO Team_Member (Person_ID, Team_ID) VALUES (?, ?)', [personId, teamId]);
+/** The responder's agency, to check they can join a team (undefined if not a responder) */
+export async function getResponder(conn, personId) {
+  const [rows] = await conn.query(
+    'SELECT Person_ID, Agency_ID FROM Responder WHERE Person_ID = ?',
+    [personId]
+  );
+  return rows[0];
+}
+
+export async function addMember(conn, teamId, personId) {
+  await conn.query('INSERT INTO Team_Member (Person_ID, Team_ID) VALUES (?, ?)', [personId, teamId]);
 }
 
 export async function removeMember(conn, teamId, personId) {
