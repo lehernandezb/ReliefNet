@@ -72,7 +72,9 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/victims` | Dispatcher, Admin | Name, `Evac_Status`, last known location, emergency / zone / facility names. `?emergencyId=` filter. Missing first |
 | POST | `/victims` | Dispatcher, Admin | `{ firstName, lastName, dob?, phone?, address?, evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — creates Person + Victim in one transaction |
 | POST | `/victims/:personId` | Dispatcher, Admin | Same victim fields. Marks an **existing** person (e.g. a volunteer) as a victim. 409 if already a victim |
-| PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge (#8) |
+| PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge |
+| POST | `/victims/:personId/admit` | Dispatcher, Admin | `{ facilityId }` — one transaction: locks the victim and facility rows (`FOR UPDATE`), frees their old facility's space if moving, takes a space in the new one, sets `Evac_Status = 'Admitted'`. 409 `Facility is full` (nothing changes), 409 if already in that facility, 404 if not a victim or no such facility |
+| POST | `/victims/:personId/discharge` | Dispatcher, Admin | One transaction: frees their space, `Facility_ID = NULL`, `Evac_Status = 'Evacuated'`. 409 if not admitted |
 
 Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise).
 
