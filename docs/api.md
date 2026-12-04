@@ -44,7 +44,14 @@ Errors always look like `{ "error": "message" }`.
 |---|---|---|---|
 | GET | `/agencies` | Admin, Dispatcher | With responder / team / resource counts |
 | POST | `/agencies` | Admin | `{ name, type?, contact? }` — creates Resource_Owner too |
-| GET | `/teams` | Admin, Dispatcher | With agency, leader name, member count |
+| GET | `/responders` | Admin, Dispatcher | Person name, certification, `Rank_Title`, agency name, `Teams` (comma-separated, from Team_Member) |
+| POST | `/responders` | Admin | `{ firstName, lastName, phone?, email?, certification?, rankTitle?, agencyId }` — inserts Person then Responder in one transaction. 400 if agencyId doesn't exist (nothing is saved) |
+| POST | `/teams` | Admin | `{ teamName, specialty?, agencyId, location?, latitude?, longitude?, size? }` — starts Available with no leader |
+| PATCH | `/teams/:id` | Admin, Dispatcher | `{ teamName?, specialty?, status?, location?, latitude?, longitude?, size? }` — status is Available \| Off Duty only (Deployed is set by dispatch). 409 if the team has an active assignment |
+| GET | `/teams/:id/members` | Admin, Dispatcher | Responders on the team (name, rank, certification, `Is_Leader`) |
+| POST | `/teams/:id/members` | Admin | `{ personId }` — 409 if already a member or from a different agency than the team |
+| DELETE | `/teams/:id/members/:personId` | Admin | 409 "Assign a new leader first" if they lead this team |
+| PATCH | `/teams/:id/leader` | Admin | `{ personId }` — adds them as a member if needed, then sets the leader (one transaction). 409 if they already lead another team or are from a different agency |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
@@ -60,7 +67,6 @@ Errors always look like `{ "error": "message" }`.
 | DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
 
 ## Still to build (TODO)
-- Teams: create / update / add & remove members
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
 - Victims: CRUD + pages
