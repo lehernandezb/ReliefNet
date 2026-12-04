@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useApi } from '../../hooks/useApi'
@@ -11,8 +11,15 @@ export default function MedicalPanel({ person, onClose }) {
   const { user } = useAuth()
   const records = useApi(`/people/${person.Person_ID}/medical`)
   const [error, setError] = useState('')
+  const panelRef = useRef(null)
+
+  // The panel renders under the table, so bring it into view when it opens
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   async function remove(infoNumber) {
+    if (!window.confirm(`Delete medical record #${infoNumber} for ${person.Name}? This can't be undone.`)) return
     setError('')
     try {
       await api.del(`/people/${person.Person_ID}/medical/${infoNumber}`)
@@ -23,7 +30,7 @@ export default function MedicalPanel({ person, onClose }) {
   }
 
   return (
-    <div className="card">
+    <div className="card" ref={panelRef}>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ margin: 0 }}>Medical info: {person.Name}</h3>
         <button className="small secondary" onClick={onClose}>Close</button>
