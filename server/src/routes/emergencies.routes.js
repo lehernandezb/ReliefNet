@@ -8,5 +8,7 @@ router.get('/', c.list);                                          // any logged-
 router.get('/:id', c.getOne);
 router.post('/', requireRole('Admin', 'Dispatcher'), c.create);
 router.post('/:id/updates', requireRole('Dispatcher'), c.addUpdate);
+router.post('/:id/zones', requireRole('Dispatcher', 'Admin'), c.addZone);
+router.patch('/:id/zones/:zoneNo', requireRole('Dispatcher', 'Admin'), c.updateZone);
 
 export default router;

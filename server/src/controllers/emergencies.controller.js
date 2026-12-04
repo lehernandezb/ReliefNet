@@ -48,3 +48,57 @@ export async function addUpdate(req, res) {
   });
   res.status(201).json({ Emergency_ID: emergencyId, Update_Seq: seq });
 }
+
+const ZONE_STATUSES = ['Advisory', 'Mandatory', 'Cleared'];
+
+function checkZoneBody({ status, estPopulation }) {
+  if (status !== undefined && !ZONE_STATUSES.includes(status)) {
+    throw new HttpError(400, 'status must be Advisory, Mandatory or Cleared');
+  }
+  if (estPopulation != null && !(Number.isInteger(estPopulation) && estPopulation >= 0)) {
+    throw new HttpError(400, 'estPopulation must be a whole number of 0 or more');
+  }
+}
+
+/** Timeline entry when a zone goes Mandatory */
+function logMandatory(conn, req, emergencyId, zoneName) {
+  return q.addStatusUpdate(conn, {
+    emergencyId,
+    newStatus: 'Mandatory evacuation',
+    notes: `Mandatory evacuation ordered for ${zoneName}`,
+    // Dispatcher_ID references Dispatcher, so an Admin's change is logged as "system"
+    dispatcherId: req.user.role === 'Dispatcher' ? req.user.userId : null,
+  });
+}
+
+export async function addZone(req, res) {
+  const emergencyId = Number(req.params.id);
+  const { name, status, estPopulation } = req.body;
+  if (!name) throw new HttpError(400, 'name is required');
+  checkZoneBody(req.body);
+  if (!(await q.getEmergency(emergencyId))) throw new HttpError(404, 'Emergency not found');
+
+  const zoneNo = await withTransaction(async (conn) => {
+    const no = await q.addZone(conn, { emergencyId, name, status, estPopulation });
+    if (status === 'Mandatory') await logMandatory(conn, req, emergencyId, name);
+    return no;
+  });
+  res.status(201).json({ Emergency_ID: emergencyId, Zone_No: zoneNo });
+}
+
+export async function updateZone(req, res) {
+  const emergencyId = Number(req.params.id);
+  const zoneNo = Number(req.params.zoneNo);
+  const { name, status, estPopulation } = req.body;
+  checkZoneBody(req.body);
+
+  await withTransaction(async (conn) => {
+    const zone = await q.getZoneForUpdate(conn, emergencyId, zoneNo);
+    if (!zone) throw new HttpError(404, 'Zone not found');
+    await q.updateZone(conn, emergencyId, zoneNo, { name, status, estPopulation });
+    if (status === 'Mandatory' && zone.Status !== 'Mandatory') {
+      await logMandatory(conn, req, emergencyId, name || zone.Name);
+    }
+  });
+  res.json({ Emergency_ID: emergencyId, Zone_No: zoneNo });
+}

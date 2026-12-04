@@ -114,6 +114,7 @@ export default function EmergencyDetail() {
       </Section>
 
       <Section id="zones" title="Evacuation zones">
+        <AddZoneForm emergencyId={id} onDone={emergency.reload} />
         <DataTable
           rows={e.zones}
           empty="No evacuation zones for this emergency."
@@ -122,6 +123,9 @@ export default function EmergencyDetail() {
             { key: 'Name', label: 'Name', render: (z) => <span className="primary">{z.Name}</span> },
             { key: 'Status', label: 'Status', render: (z) => <StatusBadge value={z.Status} /> },
             { key: 'Est_Population', label: 'Est. population', render: (z) => Number(z.Est_Population || 0).toLocaleString() },
+            { key: 'actions', label: 'Update', render: (z) => (
+              <ZoneStatusSelect emergencyId={id} zone={z} onDone={emergency.reload} />
+            ) },
           ]}
         />
       </Section>
@@ -230,6 +234,72 @@ function StatusUpdateForm({ emergencyId, onDone }) {
       <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What changed?" required />
       <button type="submit">Post</button>
     </form>
+  )
+}
+
+const ZONE_STATUSES = ['Advisory', 'Mandatory', 'Cleared']
+
+function AddZoneForm({ emergencyId, onDone }) {
+  const [name, setName] = useState('')
+  const [estPopulation, setEstPopulation] = useState('')
+  const [status, setStatus] = useState('Advisory')
+  const [error, setError] = useState('')
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.post(`/emergencies/${emergencyId}/zones`, {
+        name,
+        status,
+        estPopulation: estPopulation === '' ? null : Number(estPopulation),
+      })
+      setName('')
+      setEstPopulation('')
+      setStatus('Advisory')
+      onDone()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <form className="card row" onSubmit={submit}>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Zone name" required />
+      <input type="number" min="0" value={estPopulation} onChange={(e) => setEstPopulation(e.target.value)} placeholder="Est. population" />
+      <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        {ZONE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+      </select>
+      <button type="submit">Add zone</button>
+      {error && <p className="error">{error}</p>}
+    </form>
+  )
+}
+
+function ZoneStatusSelect({ emergencyId, zone, onDone }) {
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function change(e) {
+    setError('')
+    setSaving(true)
+    try {
+      await api.patch(`/emergencies/${emergencyId}/zones/${zone.Zone_No}`, { status: e.target.value })
+      onDone()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <>
+      <select value={zone.Status} disabled={saving} onChange={change}>
+        {ZONE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+      </select>
+      {error && <p className="error">{error}</p>}
+    </>
   )
 }
 
