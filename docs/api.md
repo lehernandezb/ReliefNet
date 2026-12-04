@@ -55,7 +55,7 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
-| PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity |
+| PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity, 409 if it would drop below the number of victims admitted there |
 
 ## Volunteers
 | Method | Path | Who | Notes |
@@ -74,9 +74,9 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/victims/:personId` | Dispatcher, Admin | Same victim fields. Marks an **existing** person (e.g. a volunteer) as a victim. 409 if already a victim |
 | PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge |
 | POST | `/victims/:personId/admit` | Dispatcher, Admin | `{ facilityId }` — one transaction: locks the victim and facility rows (`FOR UPDATE`), frees their old facility's space if moving, takes a space in the new one, sets `Evac_Status = 'Admitted'`. 409 `Facility is full` (nothing changes), 409 if already in that facility, 404 if not a victim or no such facility |
-| POST | `/victims/:personId/discharge` | Dispatcher, Admin | One transaction: frees their space, `Facility_ID = NULL`, `Evac_Status = 'Evacuated'`. 409 if not admitted |
+| POST | `/victims/:personId/discharge` | Dispatcher, Admin | One transaction: frees their space, `Facility_ID = NULL`, `Evac_Status = 'Evacuated'`. 409 if not admitted, 409 if the facility's occupancy is already 0 |
 
-Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise).
+Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise). `emergencyId` must exist (400). Changing `evacStatus` of an Admitted victim is 409 (discharge first, #8).
 
 ## Medical info (weak entity: owner Person, partial key Info_Number)
 | Method | Path | Who | Notes |
