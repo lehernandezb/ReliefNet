@@ -73,3 +73,59 @@ export async function updateVictim(personId, { evacStatus, lastKnownLoc, emergen
   );
   return result.affectedRows > 0;
 }
+
+/**
+ * Admit a victim to a facility, or move them from one facility to another.
+ * Run inside withTransaction. FOR UPDATE locks the rows until COMMIT, so two dispatchers
+ * can't both take the last space in the same facility at the same moment.
+ * Returns null if the person isn't a victim.
+ */
+export async function admitVictim(conn, personId, facilityId) {
+  // 1. Lock the victim row and read their current facility
+  const [[victim]] = await conn.query(
+    'SELECT Facility_ID FROM Victim WHERE Person_ID = ? FOR UPDATE',
+    [personId]
+  );
+  if (!victim) return null;
+  const oldFacilityId = victim.Facility_ID;
+  if (oldFacilityId === facilityId) return { error: 'Victim is already admitted to that facility' };
+
+  // 2. Lock the new (and old) facility rows. Always lock in ID order so two moves in
+  //    opposite directions can't wait on each other forever (deadlock).
+  const ids = oldFacilityId ? [oldFacilityId, facilityId] : [facilityId];
+  const [facilities] = await conn.query(
+    'SELECT Facility_ID, Max_Capacity, Current_Occupancy FROM Facility WHERE Facility_ID IN (?) ORDER BY Facility_ID FOR UPDATE',
+    [ids]
+  );
+  const target = facilities.find((f) => f.Facility_ID === facilityId);
+  if (!target) return { error: 'Facility not found', status: 404 };
+  if (target.Current_Occupancy >= target.Max_Capacity) return { error: 'Facility is full' };
+
+  // 3. Free the old space, 4. take the new one, 5. point the victim at the new facility
+  if (oldFacilityId) {
+    await conn.query('UPDATE Facility SET Current_Occupancy = Current_Occupancy - 1 WHERE Facility_ID = ?', [oldFacilityId]);
+  }
+  await conn.query('UPDATE Facility SET Current_Occupancy = Current_Occupancy + 1 WHERE Facility_ID = ?', [facilityId]);
+  await conn.query(
+    "UPDATE Victim SET Facility_ID = ?, Evac_Status = 'Admitted' WHERE Person_ID = ?",
+    [facilityId, personId]
+  );
+  return { oldFacilityId, facilityId };
+}
+
+/** Discharge: free their space, clear the facility, mark Evacuated. Run inside withTransaction. */
+export async function dischargeVictim(conn, personId) {
+  const [[victim]] = await conn.query(
+    'SELECT Facility_ID FROM Victim WHERE Person_ID = ? FOR UPDATE',
+    [personId]
+  );
+  if (!victim) return null;
+  if (!victim.Facility_ID) return { error: 'Victim is not admitted to a facility' };
+
+  await conn.query('UPDATE Facility SET Current_Occupancy = Current_Occupancy - 1 WHERE Facility_ID = ?', [victim.Facility_ID]);
+  await conn.query(
+    "UPDATE Victim SET Facility_ID = NULL, Evac_Status = 'Evacuated' WHERE Person_ID = ?",
+    [personId]
+  );
+  return { facilityId: victim.Facility_ID };
+}
