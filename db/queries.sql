@@ -70,6 +70,20 @@ FROM   Status_Update
 WHERE  Emergency_ID = ?
 FOR UPDATE;
 
+-- Q7. Available volunteers with a vehicle who are assigned to an emergency
+-- (who can the dispatcher call on to drive people out of the flood zone?)
+SELECT p.Person_ID,
+       CONCAT(p.First_Name, ' ', p.Last_Name) AS Name,
+       p.Phone, v.Skills,
+       (SELECT COUNT(*) FROM Resource r WHERE r.Owner_ID = v.Owner_ID) AS Resources_Owned
+FROM   Volunteer v
+JOIN   Person p               ON p.Person_ID  = v.Person_ID
+JOIN   Volunteer_Emergency ve ON ve.Person_ID = v.Person_ID
+WHERE  ve.Emergency_ID = ?
+  AND  v.Availability = TRUE
+  AND  v.Has_Vehicle  = TRUE
+ORDER BY p.Last_Name, p.First_Name;
+
 -- Q8. Teams with member count and leader name
 SELECT  t.Team_ID, t.Team_Name, a.Name AS Agency,
         CONCAT(p.First_Name, ' ', p.Last_Name) AS Leader,

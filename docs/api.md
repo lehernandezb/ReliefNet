@@ -57,7 +57,16 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
 | PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity |
 
+## Volunteers
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/volunteers` | Dispatcher, Admin | Name, availability, vehicle, skills, `Emergencies` (comma-separated names), `Resources` owned |
+| POST | `/volunteers` | Dispatcher, Admin | `{ firstName, lastName, phone?, email?, skills?, hasVehicle?, availability? }` — creates Person, Resource_Owner and Volunteer in one transaction |
+| PATCH | `/volunteers/:personId` | Dispatcher, Admin | `{ availability?, skills?, hasVehicle?, evacStatus? }` — only sent fields change |
+| POST | `/volunteers/:personId/emergencies` | Dispatcher, Admin | `{ emergencyId }` — 409 if already assigned |
+| DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
+
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
-- Victims, volunteers
+- Victims: CRUD + pages
