@@ -5,24 +5,31 @@ import Page, { Section } from '../../components/Page'
 import StatusBadge from '../../components/StatusBadge'
 import { useApi } from '../../hooks/useApi'
 
-// 'Admitted' is only set by admitting a victim to a facility (#8), so it isn't offered here
+// 'Admitted' is only set by the Admit dropdown (admit endpoint), so it isn't offered here
 const STATUSES = ['Missing', 'Located', 'Evacuated']
 
 export default function Victims() {
   const [emergencyId, setEmergencyId] = useState('')
   const victims = useApi(emergencyId ? `/victims?emergencyId=${emergencyId}` : '/victims')
   const emergencies = useApi('/emergencies')
+  const facilities = useApi('/facilities')
   const [error, setError] = useState('')
 
-  async function setStatus(personId, evacStatus) {
+  // Every row action: call the API, show any error, then reload victims and facility space
+  async function run(action) {
     setError('')
     try {
-      await api.patch(`/victims/${personId}`, { evacStatus })
+      await action()
       victims.reload()
+      facilities.reload()
     } catch (e) {
       setError(e.message)
     }
   }
+
+  const setStatus = (personId, evacStatus) => run(() => api.patch(`/victims/${personId}`, { evacStatus }))
+  const admit = (personId, facilityId) => run(() => api.post(`/victims/${personId}/admit`, { facilityId: Number(facilityId) }))
+  const discharge = (personId) => run(() => api.post(`/victims/${personId}/discharge`))
 
   const list = victims.data
 
@@ -72,6 +79,23 @@ export default function Victims() {
             { key: 'Emergency_Name', label: 'Emergency', render: (v) => v.Emergency_Name || <span className="muted">None</span> },
             { key: 'Zone_Name', label: 'Zone', render: (v) => (v.Zone_Name ? `${v.Zone_No}. ${v.Zone_Name}` : <span className="muted">None</span>) },
             { key: 'Facility_Name', label: 'Facility', render: (v) => v.Facility_Name || <span className="muted">Not admitted</span> },
+            {
+              key: 'admit', label: '', render: (v) => {
+                // Only facilities with space, and not the one they're already in
+                const options = (facilities.data || []).filter((f) => f.Spaces_Left > 0 && f.Facility_ID !== v.Facility_ID)
+                return (
+                  <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+                    <select value="" onChange={(e) => admit(v.Person_ID, e.target.value)} disabled={options.length === 0}>
+                      <option value="" disabled>{v.Facility_ID ? 'Move to…' : 'Admit to…'}</option>
+                      {options.map((f) => (
+                        <option key={f.Facility_ID} value={f.Facility_ID}>{f.Name} ({f.Spaces_Left} left)</option>
+                      ))}
+                    </select>
+                    {v.Facility_ID && <button className="small secondary" onClick={() => discharge(v.Person_ID)}>Discharge</button>}
+                  </div>
+                )
+              },
+            },
           ]}
         />
       </Section>
