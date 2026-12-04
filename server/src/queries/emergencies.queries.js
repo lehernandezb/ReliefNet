@@ -70,6 +70,44 @@ export async function addStatusUpdate(conn, { emergencyId, newStatus, notes, dis
   return nextSeq;
 }
 
+/**
+ * Weak entity insert: Zone_No is the next number for THIS emergency
+ */
+export async function addZone(conn, { emergencyId, name, status, estPopulation}) {
+  const [[{ nextNo }]] = await conn.query(
+    `SELECT COALESCE(MAX(Zone_No), 0) +1 AS nextNo
+     FROM Evacuation_Zone WHERE Emergency_ID = ? FOR UPDATE`,
+     [emergencyId]
+  );
+  await conn.query(
+    `INSERT INTO Evacuation_Zone (Emergency_ID, Zone_No, Name, Status, Est_Population)
+     VALUES (?, ?, ?, ?, ?)`,
+     [emergencyId, nextNo, name, status || 'Advisory', estPopulation ?? null]
+  );
+  return nextNo;
+}
+
+/** Lock one zone so a comparison can be made with its old status before updating */
+export async function getZoneForUpdate(conn, emergencyId, zoneNo) {
+  const [rows] = await conn.query(
+    'SELECT * FROM Evacuation_Zone WHERE Emergency_ID = ? AND Zone_No = ? FOR UPDATE',
+    [emergencyId, zoneNo]
+  );
+  return rows[0];
+}
+
+/** Partial update: fields left undefined keep their current value */
+export async function updateZone(conn, emergencyId, zoneNo, { name, status, estPopulation }) {
+  await conn.query(
+    `UPDATE Evacuation_Zone
+     SET    Name = COALESCE(?, Name),
+            Status = COALESCE(?, Status),
+            Est_Population = COALESCE(?, Est_Population)
+     WHERE  Emergency_ID = ? AND Zone_No = ?`,
+    [name ?? null, status ?? null, estPopulation ?? null, emergencyId, zoneNo]
+  );
+}
+
 /** Keep Emergency.Status in sync when an update uses one of its enum values */
 export async function setEmergencyStatus(conn, emergencyId, status) {
   await conn.query(
