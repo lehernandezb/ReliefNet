@@ -11,6 +11,8 @@ const STATUSES = ['Missing', 'Located', 'Evacuated']
 export default function Victims() {
   const [emergencyId, setEmergencyId] = useState('')
   const victims = useApi(emergencyId ? `/victims?emergencyId=${emergencyId}` : '/victims')
+  // Unfiltered list, so the add form knows every person who is already a victim
+  const allVictims = useApi('/victims')
   const emergencies = useApi('/emergencies')
   const facilities = useApi('/facilities')
   const [error, setError] = useState('')
@@ -101,7 +103,14 @@ export default function Victims() {
       </Section>
 
       <Section id="add" title="Add a victim" note="Register someone new, or mark a volunteer as a victim too (a person can be both).">
-        <AddVictimForm emergencies={emergencies.data || []} victims={list || []} onAdded={victims.reload} />
+        <AddVictimForm
+          emergencies={emergencies.data || []}
+          victims={allVictims.data || []}
+          onAdded={() => {
+            victims.reload()
+            allVictims.reload()
+          }}
+        />
       </Section>
     </Page>
   )

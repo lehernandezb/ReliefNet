@@ -129,3 +129,15 @@ export async function dischargeVictim(conn, personId) {
   );
   return { facilityId: victim.Facility_ID };
 }
+
+/** Victim.Emergency_ID has no FK of its own (only the composite one to the zone), so check it here. */
+export async function emergencyExists(emergencyId) {
+  const [rows] = await pool.query('SELECT 1 FROM Emergency WHERE Emergency_ID = ?', [emergencyId]);
+  return rows.length > 0;
+}
+
+/** Current Evac_Status, or null if the person isn't a victim. */
+export async function getVictimStatus(personId) {
+  const [rows] = await pool.query('SELECT Evac_Status FROM Victim WHERE Person_ID = ?', [personId]);
+  return rows[0]?.Evac_Status ?? null;
+}

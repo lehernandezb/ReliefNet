@@ -76,7 +76,7 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/victims/:personId/admit` | Dispatcher, Admin | `{ facilityId }` — one transaction: locks the victim and facility rows (`FOR UPDATE`), frees their old facility's space if moving, takes a space in the new one, sets `Evac_Status = 'Admitted'`. 409 `Facility is full` (nothing changes), 409 if already in that facility, 404 if not a victim or no such facility |
 | POST | `/victims/:personId/discharge` | Dispatcher, Admin | One transaction: frees their space, `Facility_ID = NULL`, `Evac_Status = 'Evacuated'`. 409 if not admitted |
 
-Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise).
+Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise). `emergencyId` must exist (400). Changing `evacStatus` of an Admitted victim is 409 (discharge first, #8).
 
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
