@@ -4,6 +4,7 @@ import DataTable from '../../components/DataTable'
 import Page, { Section } from '../../components/Page'
 import StatusBadge from '../../components/StatusBadge'
 import { useApi } from '../../hooks/useApi'
+import MedicalPanel from './MedicalPanel'
 
 // 'Admitted' is only set by the Admit dropdown (admit endpoint), so it isn't offered here
 const STATUSES = ['Missing', 'Located', 'Evacuated']
@@ -14,6 +15,7 @@ export default function Victims() {
   const emergencies = useApi('/emergencies')
   const facilities = useApi('/facilities')
   const [error, setError] = useState('')
+  const [medicalFor, setMedicalFor] = useState(null) // victim whose medical panel is open
 
   // Every row action: call the API, show any error, then reload victims and facility space
   async function run(action) {
@@ -92,12 +94,18 @@ export default function Victims() {
                       ))}
                     </select>
                     {v.Facility_ID && <button className="small secondary" onClick={() => discharge(v.Person_ID)}>Discharge</button>}
+                    <button className="small secondary" onClick={() => setMedicalFor(v)}>Medical</button>
                   </div>
                 )
               },
             },
           ]}
         />
+        {medicalFor && (
+          <div style={{ marginTop: 16 }}>
+            <MedicalPanel key={medicalFor.Person_ID} person={medicalFor} onClose={() => setMedicalFor(null)} />
+          </div>
+        )}
       </Section>
 
       <Section id="add" title="Add a victim" note="Register someone new, or mark a volunteer as a victim too (a person can be both).">
