@@ -277,16 +277,29 @@ function AddZoneForm({ emergencyId, onDone }) {
 }
 
 function ZoneStatusSelect({ emergencyId, zone, onDone }) {
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function change(e) {
+    setError('')
+    setSaving(true)
+    try {
+      await api.patch(`/emergencies/${emergencyId}/zones/${zone.Zone_No}`, { status: e.target.value })
+      onDone()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
-    <select
-      value={zone.Status}
-      onChange={async (e) => {
-        await api.patch(`/emergencies/${emergencyId}/zones/${zone.Zone_No}`, { status: e.target.value })
-        onDone()
-      }}
-    >
-      {ZONE_STATUSES.map((s) => <option key={s}>{s}</option>)}
-    </select>
+    <>
+      <select value={zone.Status} disabled={saving} onChange={change}>
+        {ZONE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+      </select>
+      {error && <p className="error">{error}</p>}
+    </>
   )
 }
 

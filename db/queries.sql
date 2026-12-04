@@ -70,7 +70,7 @@ FROM   Status_Update
 WHERE  Emergency_ID = ?
 FOR UPDATE;
 
--- Q7. Mandatory evacuation zones per emergency, with total people affected
+-- Q8. Mandatory evacuation zones per emergency, with total people affected
 SELECT  e.Emergency_ID, e.Name AS Emergency,
         COUNT(*)                                             AS Mandatory_Zones,
         GROUP_CONCAT(z.Name ORDER BY z.Zone_No SEPARATOR ', ') AS Zones,
