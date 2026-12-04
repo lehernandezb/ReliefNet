@@ -42,6 +42,8 @@ Errors always look like `{ "error": "message" }`.
 |---|---|---|---|
 | GET | `/agencies` | Admin, Dispatcher | With responder / team / resource counts |
 | POST | `/agencies` | Admin | `{ name, type?, contact? }` — creates Resource_Owner too |
+| GET | `/responders` | Admin, Dispatcher | Person name, certification, `Rank_Title`, agency name, `Teams` (comma-separated, from Team_Member) |
+| POST | `/responders` | Admin | `{ firstName, lastName, phone?, email?, certification?, rankTitle?, agencyId }` — inserts Person then Responder in one transaction. 400 if agencyId doesn't exist (nothing is saved) |
 | GET | `/teams` | Admin, Dispatcher | With agency, leader name, member count |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |

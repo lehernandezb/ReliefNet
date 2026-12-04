@@ -5,7 +5,7 @@ import Page from '../../components/Page'
 import StatusBadge from '../../components/StatusBadge'
 import { useApi } from '../../hooks/useApi'
 
-const TABS = ['Agencies', 'Teams', 'Resources', 'Facilities']
+const TABS = ['Agencies', 'Responders', 'Teams', 'Resources', 'Facilities']
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('Agencies')
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
     >
       <h2 className="sr-only">{tab}</h2>
       {tab === 'Agencies' && <AgenciesTab />}
+      {tab === 'Responders' && <RespondersTab />}
       {tab === 'Teams' && <TeamsTab />}
       {tab === 'Resources' && <ResourcesTab />}
       {tab === 'Facilities' && <FacilitiesTab />}
@@ -60,6 +61,54 @@ function AgenciesTab() {
         { key: 'Responders', label: 'Responders' },
         { key: 'Teams', label: 'Teams' },
         { key: 'Resources', label: 'Resources' },
+      ]} />
+    </>
+  )
+}
+
+function RespondersTab() {
+  const responders = useApi('/responders')
+  const agencies = useApi('/agencies')
+  const empty = { firstName: '', lastName: '', phone: '', email: '', certification: '', rankTitle: '', agencyId: '' }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.post('/responders', { ...form, agencyId: Number(form.agencyId) })
+      setForm(empty)
+      responders.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a responder">
+        <input placeholder="First name" value={form.firstName} onChange={set('firstName')} required />
+        <input placeholder="Last name" value={form.lastName} onChange={set('lastName')} required />
+        <input placeholder="Phone" value={form.phone} onChange={set('phone')} />
+        <input type="email" placeholder="Email" value={form.email} onChange={set('email')} />
+        <input placeholder="Certification" value={form.certification} onChange={set('certification')} />
+        <input placeholder="Rank" value={form.rankTitle} onChange={set('rankTitle')} />
+        <select value={form.agencyId} onChange={set('agencyId')} required>
+          <option value="">Agency…</option>
+          {(agencies.data || []).map((a) => <option key={a.Agency_ID} value={a.Agency_ID}>{a.Name}</option>)}
+        </select>
+        <button type="submit">Add responder</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+      <DataTable rows={responders.data} columns={[
+        { key: 'name', label: 'Name', render: (r) => <span className="primary">{r.First_Name} {r.Last_Name}</span> },
+        { key: 'Rank_Title', label: 'Rank' },
+        { key: 'Certification', label: 'Certification' },
+        { key: 'Agency_Name', label: 'Agency' },
+        { key: 'Teams', label: 'Teams', render: (r) => r.Teams || '—' },
+        { key: 'Email', label: 'Email' },
       ]} />
     </>
   )

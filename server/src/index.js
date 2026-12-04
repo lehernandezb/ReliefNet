@@ -12,6 +12,7 @@ import facilityRoutes from './routes/facilities.routes.js';
 import helpRequestRoutes from './routes/helpRequests.routes.js';
 import resourceRoutes from './routes/resources.routes.js';
 import teamRoutes from './routes/teams.routes.js';
+import responderRoutes from './routes/responders.routes.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
@@ -34,6 +35,7 @@ app.use('/api/resources', resourceRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/facilities', facilityRoutes);
 app.use('/api/agencies', agencyRoutes);
+app.use('/api/responders', responderRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorHandler);
