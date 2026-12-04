@@ -1,4 +1,5 @@
 import { HttpError } from '../middleware/errorHandler.js';
+import { withTransaction } from '../db.js';
 import * as q from '../queries/facilities.queries.js';
 
 export async function list(_req, res) {
@@ -15,3 +16,30 @@ export async function adjustOccupancy(req, res) {
 }
 
 // TODO: create (Facility + Shelter|Hospital)
+
+export async function create(req, res) {
+  const { name, kind, emergencyId, zoneNo } = req.body;
+  if (!name) throw new HttpError(400, 'name is required');
+  if (!['Shelter', 'Hospital'].includes(kind)) {
+    throw new HttpError(400, "kind must be 'Shelter' or 'Hospital'");
+  }
+  const max = Number(req.body.maxCapacity);
+  if (req.body.maxCapacity == null || req.body.maxCapacity === '' || !Number.isInteger(max) || max < 0) {
+  throw new HttpError(400, 'maxCapacity is required and must be a non-negative integer');
+  }
+  const hasE = emergencyId != null && emergencyId !== '';
+  const hasZ = zoneNo != null && zoneNo !== '';
+  if (hasE !== hasZ) {
+    throw new HttpError(400, 'emergencyId and zoneNo must be provided together');
+  }
+
+  const id = await withTransaction((conn) => q.createFacility(conn, req.body));
+  res.status(201).json({ Facility_ID: id });
+}
+
+export async function updateHospital(req, res) {
+  const updated = await q.updateHospital(Number(req.params.id), req.body);
+  if (updated === null) throw new HttpError(400, 'Nothing to update');
+  if (!updated) throw new HttpError(404, 'Hospital not found');
+  res.json({ ok: true });
+}
