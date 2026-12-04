@@ -21,6 +21,8 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/emergencies/:id` | any | Emergency + `zones[]`, `updates[]` (newest first), `assignments[]` |
 | POST | `/emergencies` | Admin, Dispatcher | `{ name, type, priority?, location?, latitude?, longitude? }` |
 | POST | `/emergencies/:id/updates` | Dispatcher | `{ newStatus, notes? }` — if newStatus is Active/Contained/Resolved, the emergency's status changes too |
+| POST | `/emergencies/:id/zones` | Admin, Dispatcher | `{ name, status?, estPopulation? }` — `Zone_No` is the next number for that emergency. Status defaults to Advisory. Mandatory also posts a status update |
+| PATCH | `/emergencies/:id/zones/:zoneNo` | Admin, Dispatcher | `{ status?, name?, estPopulation? }` — status is Advisory \| Mandatory \| Cleared. Changing to Mandatory posts a status update |
 
 ## Help requests
 | Method | Path | Who | Notes |
@@ -52,4 +54,4 @@ Errors always look like `{ "error": "message" }`.
 - Teams: create / update / add & remove members
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
-- Victims, volunteers, evacuation zones: CRUD + pages
+- Victims, volunteers
