@@ -122,6 +122,16 @@ export async function dischargeVictim(conn, personId) {
   if (!victim) return null;
   if (!victim.Facility_ID) return { error: 'Victim is not admitted to a facility' };
 
+  // Occupancy can also be changed by hand (PATCH /facilities/:id/occupancy). If it was lowered
+  // to 0, -1 would break the CHECK constraint, so give a clear message instead.
+  const [[facility]] = await conn.query(
+    'SELECT Current_Occupancy FROM Facility WHERE Facility_ID = ? FOR UPDATE',
+    [victim.Facility_ID]
+  );
+  if (facility && facility.Current_Occupancy <= 0) {
+    return { error: 'Facility occupancy is already 0; fix the occupancy count before discharging' };
+  }
+
   await conn.query('UPDATE Facility SET Current_Occupancy = Current_Occupancy - 1 WHERE Facility_ID = ?', [victim.Facility_ID]);
   await conn.query(
     "UPDATE Victim SET Facility_ID = NULL, Evac_Status = 'Evacuated' WHERE Person_ID = ?",
