@@ -44,14 +44,15 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/agencies` | Admin | `{ name, type?, contact? }` — creates Resource_Owner too |
 | GET | `/responders` | Admin, Dispatcher | Person name, certification, `Rank_Title`, agency name, `Teams` (comma-separated, from Team_Member) |
 | POST | `/responders` | Admin | `{ firstName, lastName, phone?, email?, certification?, rankTitle?, agencyId }` — inserts Person then Responder in one transaction. 400 if agencyId doesn't exist (nothing is saved) |
-| GET | `/teams` | Admin, Dispatcher | With agency, leader name, member count |
+| POST | `/teams` | Admin | `{ teamName, specialty?, agencyId, location?, latitude?, longitude?, size? }` — starts Available with no leader |
+| PATCH | `/teams/:id` | Admin, Dispatcher | `{ teamName?, specialty?, status?, location?, latitude?, longitude?, size? }` — status is Available \| Off Duty only (Deployed is set by dispatch). 409 if the team has an active assignment |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
 | PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity |
 
 ## Still to build (TODO)
-- Teams: create / update / add & remove members
+- Teams: add & remove members
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
 - Victims, volunteers, evacuation zones: CRUD + pages

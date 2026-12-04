@@ -116,17 +116,73 @@ function RespondersTab() {
 
 function TeamsTab() {
   const teams = useApi('/teams')
-  // TODO: create team / manage members form
+  const agencies = useApi('/agencies')
+  const empty = { teamName: '', specialty: '', agencyId: '', location: '', latitude: '', longitude: '', size: '' }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+  const num = (v) => (v === '' ? null : Number(v))
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.post('/teams', {
+        ...form,
+        agencyId: Number(form.agencyId),
+        latitude: num(form.latitude),
+        longitude: num(form.longitude),
+        size: num(form.size),
+      })
+      setForm(empty)
+      teams.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function setStatus(team, status) {
+    try {
+      await api.patch(`/teams/${team.Team_ID}`, { status })
+      teams.reload()
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
   return (
-    <DataTable rows={teams.data} columns={[
-      { key: 'Team_Name', label: 'Team', render: (t) => <span className="primary">{t.Team_Name}</span> },
-      { key: 'Specialty', label: 'Specialty' },
-      { key: 'Agency_Name', label: 'Agency' },
-      { key: 'Leader_Name', label: 'Leader' },
-      { key: 'Member_Count', label: 'Members' },
-      { key: 'Status', label: 'Status', render: (t) => <StatusBadge value={t.Status} /> },
-      { key: 'Location', label: 'Location' },
-    ]} />
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a team">
+        <input placeholder="Team name" value={form.teamName} onChange={set('teamName')} required />
+        <input placeholder="Specialty" value={form.specialty} onChange={set('specialty')} />
+        <select value={form.agencyId} onChange={set('agencyId')} required>
+          <option value="">Agency…</option>
+          {(agencies.data || []).map((a) => <option key={a.Agency_ID} value={a.Agency_ID}>{a.Name}</option>)}
+        </select>
+        <input placeholder="Location" value={form.location} onChange={set('location')} />
+        <input type="number" step="any" placeholder="Latitude" value={form.latitude} onChange={set('latitude')} />
+        <input type="number" step="any" placeholder="Longitude" value={form.longitude} onChange={set('longitude')} />
+        <input type="number" min="0" placeholder="Size" value={form.size} onChange={set('size')} />
+        <button type="submit">Add team</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+      <DataTable rows={teams.data} columns={[
+        { key: 'Team_Name', label: 'Team', render: (t) => <span className="primary">{t.Team_Name}</span> },
+        { key: 'Specialty', label: 'Specialty' },
+        { key: 'Agency_Name', label: 'Agency' },
+        { key: 'Leader_Name', label: 'Leader' },
+        { key: 'Member_Count', label: 'Members' },
+        { key: 'Status', label: 'Status', render: (t) => t.Status === 'Deployed'
+          ? <StatusBadge value={t.Status} />
+          : (
+            <select value={t.Status} onChange={(e) => setStatus(t, e.target.value)}>
+              <option>Available</option>
+              <option>Off Duty</option>
+            </select>
+          ) },
+        { key: 'Location', label: 'Location' },
+      ]} />
+    </>
   )
 }
 
