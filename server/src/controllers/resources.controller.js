@@ -19,3 +19,7 @@ export async function create(req, res) {
   const id = await withTransaction((conn) => q.createResource(conn, req.body));
   res.status(201).json({ Resource_ID: id });
 }
+
+export async function owners(req, res) {
+  res.json(await q.listResourceOwners());
+}
