@@ -53,8 +53,11 @@ Errors always look like `{ "error": "message" }`.
 | DELETE | `/teams/:id/members/:personId` | Admin | 409 "Assign a new leader first" if they lead this team |
 | PATCH | `/teams/:id/leader` | Admin | `{ personId }` — adds them as a member if needed, then sets the leader (one transaction). 409 if they already lead another team or are from a different agency |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
-| POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
+| GET | `/resource-owners` | Admin | Every resource owner (Agency or Volunteer) in one list: `Owner_ID`, `Owner_Name`, `Owner_Type` (`Agency` \| `Volunteer`). Feeds the Owner dropdown on the Add resource form |
+| POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'\|'Equipment', vehicle?: { plateNumber, vehicleType, seats, fuelLevel }, equipment?: { equipmentType, quantity, isMedical } }` — inserts Resource plus one subtype row in one transaction. Only the object matching `kind` is used. Fuel level outside 0–100 (CHECK) or a duplicate plate number (UNIQUE) is rejected and nothing is saved |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
+| POST | `/facilities` | Admin | `{ name, maxCapacity, kind: 'Shelter'\|'Hospital', address?, currentOccupancy?, staffNumber?, emergencyId?, zoneNo?, shelter?: { isAccessible, hasFood, petFriendly }, hospital?: { erWaitTime, bedsAvailable } }` — inserts Facility plus one subtype row in one transaction, returns `{ Facility_ID }`. `emergencyId` and `zoneNo` must both be set or both omitted (400), and must match an existing zone. `currentOccupancy` above `maxCapacity` is rejected by the CHECK and nothing is saved. A trigger blocks a facility from being both a Shelter and a Hospital ("Facility is already a Shelter (disjoint)") |
+| PATCH | `/facilities/:id/hospital` | Admin, Dispatcher | `{ erWaitTime?, bedsAvailable? }` — only sent fields change. 400 if neither is sent, 404 if the facility isn't a hospital |
 | PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity |
 
 ## Volunteers
@@ -67,6 +70,5 @@ Errors always look like `{ "error": "message" }`.
 | DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
 
 ## Still to build (TODO)
-- Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
 - Victims: CRUD + pages
