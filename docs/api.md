@@ -78,6 +78,13 @@ Errors always look like `{ "error": "message" }`.
 
 Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise).
 
+## Medical info (weak entity: owner Person, partial key Info_Number)
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/people/:personId/medical` | Dispatcher, Admin | That person's records, newest first, with the holding facility's name |
+| POST | `/people/:personId/medical` | Dispatcher, Admin | `{ medicalCondition?, allergy?, medication?, mobilityNeeds? }` (at least one). `Info_Number` = next number **for that person** (locks the Person row, then `MAX()+1 … FOR UPDATE`). `Facility_ID` = the facility the person is currently admitted to. 404 if no such person |
+| DELETE | `/people/:personId/medical/:infoNumber` | Admin | 404 if no such record. Deleting the Person deletes their records (`ON DELETE CASCADE`) |
+
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
