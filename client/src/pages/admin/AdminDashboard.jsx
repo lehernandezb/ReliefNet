@@ -5,7 +5,7 @@ import Page from '../../components/Page'
 import StatusBadge from '../../components/StatusBadge'
 import { useApi } from '../../hooks/useApi'
 
-const TABS = ['Agencies', 'Teams', 'Resources', 'Facilities']
+const TABS = ['Agencies', 'Responders', 'Teams', 'Resources', 'Facilities']
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('Agencies')
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
     >
       <h2 className="sr-only">{tab}</h2>
       {tab === 'Agencies' && <AgenciesTab />}
+      {tab === 'Responders' && <RespondersTab />}
       {tab === 'Teams' && <TeamsTab />}
       {tab === 'Resources' && <ResourcesTab />}
       {tab === 'Facilities' && <FacilitiesTab />}
@@ -65,19 +66,136 @@ function AgenciesTab() {
   )
 }
 
+function RespondersTab() {
+  const responders = useApi('/responders')
+  const agencies = useApi('/agencies')
+  const empty = { firstName: '', lastName: '', phone: '', email: '', certification: '', rankTitle: '', agencyId: '' }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.post('/responders', { ...form, agencyId: Number(form.agencyId) })
+      setForm(empty)
+      responders.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a responder">
+        <input placeholder="First name" value={form.firstName} onChange={set('firstName')} required />
+        <input placeholder="Last name" value={form.lastName} onChange={set('lastName')} required />
+        <input placeholder="Phone" value={form.phone} onChange={set('phone')} />
+        <input type="email" placeholder="Email" value={form.email} onChange={set('email')} />
+        <input placeholder="Certification" value={form.certification} onChange={set('certification')} />
+        <input placeholder="Rank" value={form.rankTitle} onChange={set('rankTitle')} />
+        <select value={form.agencyId} onChange={set('agencyId')} required>
+          <option value="">Agency…</option>
+          {(agencies.data || []).map((a) => <option key={a.Agency_ID} value={a.Agency_ID}>{a.Name}</option>)}
+        </select>
+        <button type="submit">Add responder</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+      <DataTable rows={responders.data} columns={[
+        { key: 'name', label: 'Name', render: (r) => <span className="primary">{r.First_Name} {r.Last_Name}</span> },
+        { key: 'Rank_Title', label: 'Rank' },
+        { key: 'Certification', label: 'Certification' },
+        { key: 'Agency_Name', label: 'Agency' },
+        { key: 'Teams', label: 'Teams', render: (r) => r.Teams || '—' },
+        { key: 'Email', label: 'Email' },
+      ]} />
+    </>
+  )
+}
+
 function TeamsTab() {
   const teams = useApi('/teams')
-  // TODO: create team / manage members form
+  const agencies = useApi('/agencies')
+  const empty = { teamName: '', specialty: '', agencyId: '', location: '', latitude: '', longitude: '', size: '' }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [statusError, setStatusError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+  const num = (v) => (v === '' ? null : Number(v))
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.post('/teams', {
+        ...form,
+        agencyId: Number(form.agencyId),
+        latitude: num(form.latitude),
+        longitude: num(form.longitude),
+        size: num(form.size),
+      })
+      setForm(empty)
+      teams.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function setStatus(team, status) {
+    setStatusError('')
+    try {
+      await api.patch(`/teams/${team.Team_ID}`, { status })
+      teams.reload()
+    } catch (err) {
+      setStatusError(`${team.Team_Name}: ${err.message}`)
+    }
+  }
+
   return (
-    <DataTable rows={teams.data} columns={[
-      { key: 'Team_Name', label: 'Team', render: (t) => <span className="primary">{t.Team_Name}</span> },
-      { key: 'Specialty', label: 'Specialty' },
-      { key: 'Agency_Name', label: 'Agency' },
-      { key: 'Leader_Name', label: 'Leader' },
-      { key: 'Member_Count', label: 'Members' },
-      { key: 'Status', label: 'Status', render: (t) => <StatusBadge value={t.Status} /> },
-      { key: 'Location', label: 'Location' },
-    ]} />
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a team">
+        <input placeholder="Team name" value={form.teamName} onChange={set('teamName')} required />
+        <input placeholder="Specialty" value={form.specialty} onChange={set('specialty')} />
+        <select value={form.agencyId} onChange={set('agencyId')} required>
+          <option value="">Agency…</option>
+          {(agencies.data || []).map((a) => <option key={a.Agency_ID} value={a.Agency_ID}>{a.Name}</option>)}
+        </select>
+        <input placeholder="Location" value={form.location} onChange={set('location')} />
+        <input type="number" step="any" placeholder="Latitude" value={form.latitude} onChange={set('latitude')} />
+        <input type="number" step="any" placeholder="Longitude" value={form.longitude} onChange={set('longitude')} />
+        <input type="number" min="0" placeholder="Size" value={form.size} onChange={set('size')} />
+        <button type="submit">Add team</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+      {statusError && <p className="error">{statusError}</p>}
+      <DataTable rows={teams.data} columns={[
+        { key: 'Team_Name', label: 'Team', render: (t) => (
+          <button className="small secondary" onClick={() => setSelected(t)}>{t.Team_Name}</button>) },
+        { key: 'Specialty', label: 'Specialty' },
+        { key: 'Agency_Name', label: 'Agency' },
+        { key: 'Leader_Name', label: 'Leader' },
+        { key: 'Member_Count', label: 'Members' },
+        { key: 'Status', label: 'Status', render: (t) => t.Status === 'Deployed'
+          ? <StatusBadge value={t.Status} />
+          : (
+            <select value={t.Status} onChange={(e) => setStatus(t, e.target.value)}>
+              <option>Available</option>
+              <option>Off Duty</option>
+            </select>
+          ) },
+        { key: 'Location', label: 'Location' },
+      ]} />
+      { selected && (
+        <TeamMembersPanel
+          key={selected.Team_ID}
+          team={selected}
+          onChange={teams.reload}
+          onClose={() => setSelected(null)}
+        />
+      )}
+    </>
   )
 }
 
@@ -132,5 +250,78 @@ function FacilitiesTab() {
         </span>
       ) },
     ]} />
+  )
+}
+
+function TeamMembersPanel({ team, onChange, onClose }) {
+  const members = useApi(`/teams/${team.Team_ID}/members`)
+  const responders = useApi('/responders')
+  const [personId, setPersonId] = useState('')
+  const [error, setError] = useState('')
+
+  async function run(action) {
+    setError('')
+    try {
+      await action()
+      members.reload()
+      onChange() // refresh member count and leader name in the teams table
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const add = () => run(async () => {
+    await api.post(`/teams/${team.Team_ID}/members`, { personId: Number(personId) })
+    setPersonId('')
+  })
+  const makeLeader = (id) => run(async () => {
+    await api.patch(`/teams/${team.Team_ID}/leader`, { personId: Number(id) })
+    setPersonId('')
+  })
+  const remove = (id) => run(() => api.del(`/teams/${team.Team_ID}/members/${id}`))
+
+  const memberIds = new Set((members.data || []).map((m) => m.Person_ID))
+  const candidates = (responders.data || []).filter((r) => !memberIds.has(r.Person_ID))
+
+  return (
+    <section className="card" style={{ marginTop: 16 }}>
+      <div className="row">
+        <h3 className="grow">{team.Team_Name}: members</h3>
+        <button className="small secondary" onClick={onClose}>Close</button>
+      </div>
+
+      <form className="row" onSubmit={(e) => { e.preventDefault(); add() }}>
+        <select value={personId} onChange={(e) => setPersonId(e.target.value)} required>
+          <option value="">Choose a responder…</option>
+          {candidates.map((r) => (
+            <option key={r.Person_ID} value={r.Person_ID}>{r.First_Name} {r.Last_Name}</option>
+          ))}
+        </select>
+        <button type="submit">Add member</button>
+        <button type="button" className="secondary" disabled={!personId} onClick={() => makeLeader(personId)}>
+          Make leader
+        </button>
+      </form>
+
+      {error && <p className="error">{error}</p>}
+
+      <DataTable rows={members.data} empty="No members yet." columns={[
+        { key: 'name', label: 'Name', render: (m) => (
+          <span className="primary">
+            {m.First_Name} {m.Last_Name} {m.Is_Leader ? <span className="badge green">Leader</span> : null}
+          </span>
+        ) },
+        { key: 'Rank_Title', label: 'Rank' },
+        { key: 'Certification', label: 'Certification' },
+        { key: 'actions', label: '', render: (m) => (
+          <span className="actions">
+            {!m.Is_Leader && (
+              <button className="small secondary" onClick={() => makeLeader(m.Person_ID)}>Make leader</button>
+            )}
+            <button className="small secondary" onClick={() => remove(m.Person_ID)}>Remove</button>
+          </span>
+        ) },
+      ]} />
+    </section>
   )
 }
