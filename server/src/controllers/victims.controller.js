@@ -69,3 +69,31 @@ export async function update(req, res) {
   await q.updateVictim(personId, body);
   res.json({ ok: true });
 }
+
+/** Throwing inside withTransaction makes it ROLLBACK, so a 409 leaves every row as it was */
+function failIfError(result) {
+  if (result === null) throw new HttpError(404, 'Victim not found');
+  if (result.error) throw new HttpError(result.status || 409, result.error);
+}
+
+export async function admit(req, res) {
+  const personId = personIdFrom(req);
+  const facilityId = Number(req.body.facilityId);
+  if (!facilityId) throw new HttpError(400, 'facilityId is required');
+  const result = await withTransaction(async (conn) => {
+    const r = await q.admitVictim(conn, personId, facilityId);
+    failIfError(r);
+    return r;
+  });
+  res.json(result);
+}
+
+export async function discharge(req, res) {
+  const personId = personIdFrom(req);
+  const result = await withTransaction(async (conn) => {
+    const r = await q.dischargeVictim(conn, personId);
+    failIfError(r);
+    return r;
+  });
+  res.json(result);
+}
