@@ -7,6 +7,7 @@ import Logo from './Logo'
 const ICONS = {
   overview: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
   emergencies: <path d="M12 3 2.5 20h19L12 3zm0 6.5v5m0 2.8v.2" />,
+  volunteers: <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-6 10v-1a6 6 0 0 1 12 0v1m2-10 2 2 4-4" />,
   requests: <path d="M5 4h14v12H9.5L5 20V4zm4 4.5h6M9 12h4" />,
   settings: <path d="M4 7h9m6 0h1M4 17h1m6 0h9M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0" />,
 }
@@ -15,8 +16,12 @@ const LINKS = {
   Admin: [
     ['/admin', 'Administration', 'overview'],
     ['/dispatcher', 'Emergencies', 'emergencies'],
+    ['/dispatcher/volunteers', 'Volunteers', 'volunteers'],
   ],
-  Dispatcher: [['/dispatcher', 'Emergencies', 'emergencies']],
+  Dispatcher: [
+    ['/dispatcher', 'Emergencies', 'emergencies'],
+    ['/dispatcher/volunteers', 'Volunteers', 'volunteers'],
+  ],
   Client: [['/client', 'My requests', 'requests']],
 }
 

@@ -7,6 +7,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import ClientHome from './pages/client/ClientHome'
 import DispatcherDashboard from './pages/dispatcher/DispatcherDashboard'
 import EmergencyDetail from './pages/dispatcher/EmergencyDetail'
+import Volunteers from './pages/dispatcher/Volunteers'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={['Dispatcher', 'Admin']} />}>
             <Route path="/dispatcher" element={<DispatcherDashboard />} />
             <Route path="/dispatcher/emergencies/:id" element={<EmergencyDetail />} />
+            <Route path="/dispatcher/volunteers" element={<Volunteers />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['Admin']} />}>
