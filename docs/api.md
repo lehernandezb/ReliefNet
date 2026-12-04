@@ -66,7 +66,16 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/volunteers/:personId/emergencies` | Dispatcher, Admin | `{ emergencyId }` — 409 if already assigned |
 | DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
 
+## Victims
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/victims` | Dispatcher, Admin | Name, `Evac_Status`, last known location, emergency / zone / facility names. `?emergencyId=` filter. Missing first |
+| POST | `/victims` | Dispatcher, Admin | `{ firstName, lastName, dob?, phone?, address?, evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — creates Person + Victim in one transaction |
+| POST | `/victims/:personId` | Dispatcher, Admin | Same victim fields. Marks an **existing** person (e.g. a volunteer) as a victim. 409 if already a victim |
+| PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge (#8) |
+
+Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise). `emergencyId` must exist (400). Changing `evacStatus` of an Admitted victim is 409 (discharge first, #8).
+
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
-- Victims: CRUD + pages
