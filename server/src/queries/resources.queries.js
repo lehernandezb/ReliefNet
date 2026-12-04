@@ -49,3 +49,18 @@ export async function createResource(conn, { name, location, ownerId, kind, vehi
   }
   return id;
 }
+
+
+/** Union of Agency and Volunteer owners, for the "Owner" dropdown */
+export async function listResourceOwners() {
+  const [rows] = await pool.query(
+    ` SELECT ro.Owner_ID,
+        COALESCE(a.Name, CONCAT(p.First_Name,' ',p.Last_Name)) AS Owner_Name,
+        CASE WHEN a.Agency_ID IS NOT NULL THEN 'Agency' ELSE 'Volunteer' END AS Owner_Type
+      FROM Resource_Owner ro
+      LEFT JOIN Agency a     ON a.Owner_ID = ro.Owner_ID
+      LEFT JOIN Volunteer v  ON v.Owner_ID = ro.Owner_ID
+      LEFT JOIN Person p     ON p.Person_ID = v.Person_ID; `
+  );
+  return rows;
+}

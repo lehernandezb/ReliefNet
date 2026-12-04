@@ -105,3 +105,12 @@ JOIN    Emergency e ON e.Emergency_ID = z.Emergency_ID
 WHERE   z.Status = 'Mandatory'
 GROUP BY e.Emergency_ID, e.Name
 ORDER BY Total_Est_Population DESC;
+
+-- Q9. Resource Owners (Agency | Volunteer union)
+SELECT ro.Owner_ID,
+       COALESCE(a.Name, CONCAT(p.First_Name,' ',p.Last_Name)) AS Owner_Name,
+       CASE WHEN a.Agency_ID IS NOT NULL THEN 'Agency' ELSE 'Volunteer' END AS Owner_Type
+FROM Resource_Owner ro
+LEFT JOIN Agency a     ON a.Owner_ID = ro.Owner_ID
+LEFT JOIN Volunteer v  ON v.Owner_ID = ro.Owner_ID
+LEFT JOIN Person p     ON p.Person_ID = v.Person_ID;
