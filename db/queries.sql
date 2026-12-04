@@ -69,3 +69,14 @@ SELECT COALESCE(MAX(Update_Seq), 0) + 1 AS Next_Seq
 FROM   Status_Update
 WHERE  Emergency_ID = ?
 FOR UPDATE;
+
+-- Q8. Teams with member count and leader name
+SELECT  t.Team_ID, t.Team_Name, a.Name AS Agency,
+        CONCAT(p.First_Name, ' ', p.Last_Name) AS Leader,
+        COUNT(tm.Person_ID) AS Member_Count
+FROM    Response_Team t
+JOIN    Agency a          ON a.Agency_ID = t.Agency_ID
+LEFT JOIN Person p        ON p.Person_ID = t.Leader_ID
+LEFT JOIN Team_Member tm  ON tm.Team_ID = t.Team_ID
+GROUP BY t.Team_ID, t.Team_Name, a.Name, p.First_Name, p.Last_Name
+ORDER BY t.Team_Name;

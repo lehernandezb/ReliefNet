@@ -120,6 +120,7 @@ function TeamsTab() {
   const empty = { teamName: '', specialty: '', agencyId: '', location: '', latitude: '', longitude: '', size: '' }
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
+  const [selected, setSelected] = useState(null)
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
   const num = (v) => (v === '' ? null : Number(v))
 
@@ -167,7 +168,8 @@ function TeamsTab() {
         {error && <p className="error">{error}</p>}
       </form>
       <DataTable rows={teams.data} columns={[
-        { key: 'Team_Name', label: 'Team', render: (t) => <span className="primary">{t.Team_Name}</span> },
+        { key: 'Team_Name', label: 'Team', render: (t) => (
+          <button className="small secondary" onClick={() => setSelected(t)}>{t.Team_Name}</button>) },
         { key: 'Specialty', label: 'Specialty' },
         { key: 'Agency_Name', label: 'Agency' },
         { key: 'Leader_Name', label: 'Leader' },
@@ -182,6 +184,14 @@ function TeamsTab() {
           ) },
         { key: 'Location', label: 'Location' },
       ]} />
+      { selected && (
+        <TeamMembersPanel
+          key={selected.Team_ID}
+          team={selected}
+          onChange={teams.reload}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </>
   )
 }
@@ -237,5 +247,78 @@ function FacilitiesTab() {
         </span>
       ) },
     ]} />
+  )
+}
+
+function TeamMembersPanel({ team, onChange, onClose }) {
+  const members = useApi(`/teams/${team.Team_ID}/members`)
+  const responders = useApi('/responders')
+  const [personId, setPersonId] = useState('')
+  const [error, setError] = useState('')
+
+  async function run(action) {
+    setError('')
+    try {
+      await action()
+      members.reload()
+      onChange() // refresh member count and leader name in the teams table
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const add = () => run(async () => {
+    await api.post(`/teams/${team.Team_ID}/members`, { personId: Number(personId) })
+    setPersonId('')
+  })
+  const makeLeader = (id) => run(async () => {
+    await api.patch(`/teams/${team.Team_ID}/leader`, { personId: Number(id) })
+    setPersonId('')
+  })
+  const remove = (id) => run(() => api.del(`/teams/${team.Team_ID}/members/${id}`))
+
+  const memberIds = new Set((members.data || []).map((m) => m.Person_ID))
+  const candidates = (responders.data || []).filter((r) => !memberIds.has(r.Person_ID))
+
+  return (
+    <section className="card" style={{ marginTop: 16 }}>
+      <div className="row">
+        <h3 className="grow">{team.Team_Name}: members</h3>
+        <button className="small secondary" onClick={onClose}>Close</button>
+      </div>
+
+      <form className="row" onSubmit={(e) => { e.preventDefault(); add() }}>
+        <select value={personId} onChange={(e) => setPersonId(e.target.value)} required>
+          <option value="">Choose a responder…</option>
+          {candidates.map((r) => (
+            <option key={r.Person_ID} value={r.Person_ID}>{r.First_Name} {r.Last_Name}</option>
+          ))}
+        </select>
+        <button type="submit">Add member</button>
+        <button type="button" className="secondary" disabled={!personId} onClick={() => makeLeader(personId)}>
+          Make leader
+        </button>
+      </form>
+
+      {error && <p className="error">{error}</p>}
+
+      <DataTable rows={members.data} empty="No members yet." columns={[
+        { key: 'name', label: 'Name', render: (m) => (
+          <span className="primary">
+            {m.First_Name} {m.Last_Name} {m.Is_Leader ? <span className="badge green">Leader</span> : null}
+          </span>
+        ) },
+        { key: 'Rank_Title', label: 'Rank' },
+        { key: 'Certification', label: 'Certification' },
+        { key: 'actions', label: '', render: (m) => (
+          <span className="actions">
+            {!m.Is_Leader && (
+              <button className="small secondary" onClick={() => makeLeader(m.Person_ID)}>Make leader</button>
+            )}
+            <button className="small secondary" onClick={() => remove(m.Person_ID)}>Remove</button>
+          </span>
+        ) },
+      ]} />
+    </section>
   )
 }
