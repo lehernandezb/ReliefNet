@@ -35,37 +35,114 @@ export default function AdminDashboard() {
 
 function AgenciesTab() {
   const agencies = useApi('/agencies')
-  const [name, setName] = useState('')
-  const [type, setType] = useState('')
+  const empty = { name: '', type: '', contact: '' }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState(null)
+  const [edit, setEdit] = useState(empty)
+  const [confirmingId, setConfirmingId] = useState(null)
+  const [tableError, setTableError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+  const setE = (field) => (e) => setEdit({ ...edit, [field]: e.target.value })
 
   async function add(e) {
     e.preventDefault()
-    await api.post('/agencies', { name, type })
-    setName('')
-    setType('')
-    agencies.reload()
+    setError('')
+    try {
+      await api.post('/agencies', form)
+      setForm(empty)
+      agencies.reload()
+    } catch (err) {
+      setError(err.message)
+    }
   }
+
+  function startEdit(a) {
+    setTableError('')
+    setConfirmingId(null)
+    setEditingId(a.Agency_ID)
+    setEdit({ name: a.Name || '', type: a.Type || '', contact: a.Contact || '' })
+  }
+
+  async function save(id) {
+    setTableError('')
+    try {
+      await api.patch(`/agencies/${id}`, edit)
+      setEditingId(null)
+      agencies.reload()
+    } catch (err) {
+      setTableError(err.message)
+    }
+  }
+
+  async function remove(a) {
+    setTableError('')
+    try {
+      await api.del(`/agencies/${a.Agency_ID}`)
+      setConfirmingId(null)
+      agencies.reload()
+    } catch (err) {
+      setConfirmingId(null)
+      setTableError(`${a.Name}: ${err.message}`)
+    }
+  }
+
+  const editing = (a) => editingId === a.Agency_ID
 
   return (
     <>
       <form className="card row" onSubmit={add} aria-label="Add an agency">
-        <input placeholder="Agency name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <input placeholder="Type (Fire, EMS…)" value={type} onChange={(e) => setType(e.target.value)} />
+        <input placeholder="Agency name" value={form.name} onChange={set('name')} required />
+        <input placeholder="Type (Fire, EMS…)" value={form.type} onChange={set('type')} />
+        <input placeholder="Contact" value={form.contact} onChange={set('contact')} />
         <button type="submit">Add agency</button>
+        {error && <p className="error">{error}</p>}
       </form>
+
+      {tableError && <p className="error">{tableError}</p>}
       <DataTable rows={agencies.data} columns={[
         { key: 'Agency_ID', label: 'ID' },
-        { key: 'Name', label: 'Name', render: (a) => <span className="primary">{a.Name}</span> },
-        { key: 'Type', label: 'Type' },
-        { key: 'Contact', label: 'Contact' },
+        { key: 'Name', label: 'Name', render: (a) => editing(a)
+          ? <input value={edit.name} onChange={setE('name')} required />
+          : <span className="primary">{a.Name}</span> },
+        { key: 'Type', label: 'Type', render: (a) => editing(a)
+          ? <input value={edit.type} onChange={setE('type')} />
+          : a.Type },
+        { key: 'Contact', label: 'Contact', render: (a) => editing(a)
+          ? <input value={edit.contact} onChange={setE('contact')} />
+          : a.Contact },
         { key: 'Responders', label: 'Responders' },
         { key: 'Teams', label: 'Teams' },
         { key: 'Resources', label: 'Resources' },
+        { key: 'actions', label: '', render: (a) => {
+          if (editing(a)) {
+            return (
+              <span className="actions">
+                <button className="small" onClick={() => save(a.Agency_ID)}>Save</button>
+                <button className="small secondary" onClick={() => setEditingId(null)}>Cancel</button>
+              </span>
+            )
+          }
+          if (confirmingId === a.Agency_ID) {
+            return (
+              <span className="actions">
+                <span>Delete {a.Name}?</span>
+                <button className="small" onClick={() => remove(a)}>Yes</button>
+                <button className="small secondary" onClick={() => setConfirmingId(null)}>No</button>
+              </span>
+            )
+          }
+          return (
+            <span className="actions">
+              <button className="small secondary" onClick={() => startEdit(a)}>Edit</button>
+              <button className="small secondary" onClick={() => { setTableError(''); setConfirmingId(a.Agency_ID) }}>Delete</button>
+            </span>
+          )
+        } },
       ]} />
     </>
   )
 }
-
 function RespondersTab() {
   const responders = useApi('/responders')
   const agencies = useApi('/agencies')

@@ -69,6 +69,8 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/volunteers/:personId/emergencies` | Dispatcher, Admin | `{ emergencyId }` — 409 if already assigned |
 | DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
 
+| PATCH | `/agencies/:id` | Admin | `{ name?, type?, contact? }` — only sent fields change. 400 if nothing is sent or name is empty, 404 if the agency doesn't exist |
+| DELETE | `/agencies/:id` | Admin | Deletes the Agency and its Resource_Owner row in one transaction. 409 with the reason if the agency still has teams or resources (e.g. "Agency still has 2 teams. Reassign or delete them first."). Responders and admins are set to NULL |
+
 ## Still to build (TODO)
-- Agencies: update / delete
 - Victims: CRUD + pages
