@@ -33,6 +33,9 @@ export async function remove(req, res) {
     if (info.Teams > 0) {
       throw new HttpError(409, `Agency still has ${plural(info.Teams, 'team')}. Reassign or delete them first.`);
     }
+    if (info.Dispatchers > 0) {
+      throw new HttpError(409, `Agency still has ${plural(info.Dispatchers, 'dispatcher')}. Move them to another agency first.`);
+    }
     if (info.Resources > 0) {
       throw new HttpError(409, `Agency still has ${plural(info.Resources, 'resource')}. Reassign or delete them first.`);
     }

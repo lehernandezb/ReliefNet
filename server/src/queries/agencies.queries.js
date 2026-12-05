@@ -38,14 +38,20 @@ export async function updateAgency(agencyId, { name, type, contact }) {
   return result.affectedRows > 0;
 }
 
-/** Owner_ID plus the counts that block a delete (same subqueries as listAgencies) */
+/**
+ * Owner_ID plus the counts that block a delete. Teams and dispatchers reference the agency
+ * with no ON DELETE rule (RESTRICT), and resources reference its Resource_Owner row.
+ * FOR UPDATE locks the agency row until the transaction ends. Call in a transaction.
+ */
 export async function getAgencyDependents(conn, agencyId) {
   const [[row]] = await conn.query(
     `SELECT a.Owner_ID,
             (SELECT COUNT(*) FROM Response_Team t WHERE t.Agency_ID = a.Agency_ID) AS Teams,
+            (SELECT COUNT(*) FROM Dispatcher d    WHERE d.Agency_ID = a.Agency_ID) AS Dispatchers,
             (SELECT COUNT(*) FROM Resource res    WHERE res.Owner_ID = a.Owner_ID) AS Resources
      FROM Agency a
-     WHERE a.Agency_ID = ?`,
+     WHERE a.Agency_ID = ?
+     FOR UPDATE`,
     [agencyId]
   );
   return row; // undefined if the agency doesn't exist
