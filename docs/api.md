@@ -44,6 +44,8 @@ Errors always look like `{ "error": "message" }`.
 |---|---|---|---|
 | GET | `/agencies` | Admin, Dispatcher | With responder / team / resource counts |
 | POST | `/agencies` | Admin | `{ name, type?, contact? }` — creates Resource_Owner too |
+| PATCH | `/agencies/:id` | Admin | `{ name?, type?, contact? }` — only sent fields change (name is trimmed). 400 if nothing is sent, the name is empty or the id isn't a positive integer, 404 if the agency doesn't exist |
+| DELETE | `/agencies/:id` | Admin | Deletes the Agency and its Resource_Owner row in one transaction. 409 naming what blocks it if the agency still has teams, dispatchers or resources (e.g. "Agency still has 2 teams. Reassign or delete them first."). Its responders and admins are set to NULL |
 | GET | `/responders` | Admin, Dispatcher | Person name, certification, `Rank_Title`, agency name, `Teams` (comma-separated, from Team_Member) |
 | POST | `/responders` | Admin | `{ firstName, lastName, phone?, email?, certification?, rankTitle?, agencyId }` — inserts Person then Responder in one transaction. 400 if agencyId doesn't exist (nothing is saved) |
 | POST | `/teams` | Admin | `{ teamName, specialty?, agencyId, location?, latitude?, longitude?, size? }` — starts Available with no leader |
