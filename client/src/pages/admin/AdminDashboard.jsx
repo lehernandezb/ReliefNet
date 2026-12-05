@@ -277,7 +277,7 @@ function ResourcesTab() {
             <input placeholder="Plate number" value={form.plateNumber} onChange={set('plateNumber')} required />
             <input placeholder="Vehicle type" value={form.vehicleType} onChange={set('vehicleType')} />
             <input type="number" min="0" placeholder="Seats" value={form.seats} onChange={set('seats')} />
-            <input type="number" placeholder="Fuel %" value={form.fuelLevel} onChange={set('fuelLevel')} />
+            <input type="number" min="0" max="100" placeholder="Fuel %" value={form.fuelLevel} onChange={set('fuelLevel')} />
           </>
         ) : (
           <>

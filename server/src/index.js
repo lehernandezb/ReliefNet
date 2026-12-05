@@ -10,10 +10,12 @@ import dispatchRoutes from './routes/dispatch.routes.js';
 import emergencyRoutes from './routes/emergencies.routes.js';
 import facilityRoutes from './routes/facilities.routes.js';
 import helpRequestRoutes from './routes/helpRequests.routes.js';
+import medicalRoutes from './routes/medical.routes.js';
 import resourceRoutes from './routes/resources.routes.js';
-import resourceOwnerRouter from './routes/resourceOwners.routes.js';
+import resourceOwnerRoutes from './routes/resourceOwners.routes.js';
 import teamRoutes from './routes/teams.routes.js';
 import responderRoutes from './routes/responders.routes.js';
+import victimRoutes from './routes/victims.routes.js';
 import volunteerRoutes from './routes/volunteers.routes.js';
 
 const app = express();
@@ -34,12 +36,14 @@ app.use('/api/emergencies', emergencyRoutes);
 app.use('/api/help-requests', helpRequestRoutes);
 app.use('/api/dispatch', dispatchRoutes);
 app.use('/api/resources', resourceRoutes);
-app.use('/api/resource-owners', resourceOwnerRouter)
+app.use('/api/resource-owners', resourceOwnerRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/facilities', facilityRoutes);
 app.use('/api/agencies', agencyRoutes);
 app.use('/api/responders', responderRoutes);
 app.use('/api/volunteers', volunteerRoutes);
+app.use('/api/victims', victimRoutes);
+app.use('/api/people', medicalRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorHandler);
