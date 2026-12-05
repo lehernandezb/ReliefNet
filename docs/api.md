@@ -55,7 +55,7 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
-| PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity |
+| PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity, 409 if it would drop below the number of victims admitted there |
 
 ## Volunteers
 | Method | Path | Who | Notes |
@@ -66,7 +66,25 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/volunteers/:personId/emergencies` | Dispatcher, Admin | `{ emergencyId }` — 409 if already assigned |
 | DELETE | `/volunteers/:personId/emergencies/:emergencyId` | Dispatcher, Admin | Unassign |
 
+## Victims
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/victims` | Dispatcher, Admin | Name, `Evac_Status`, last known location, emergency / zone / facility names. `?emergencyId=` filter. Missing first |
+| POST | `/victims` | Dispatcher, Admin | `{ firstName, lastName, dob?, phone?, address?, evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — creates Person + Victim in one transaction |
+| POST | `/victims/:personId` | Dispatcher, Admin | Same victim fields. Marks an **existing** person (e.g. a volunteer) as a victim. 409 if already a victim |
+| PATCH | `/victims/:personId` | Dispatcher, Admin | `{ evacStatus?, lastKnownLoc?, emergencyId?, zoneNo? }` — changing `emergencyId` without `zoneNo` clears the zone. Facility is set by admit/discharge |
+| POST | `/victims/:personId/admit` | Dispatcher, Admin | `{ facilityId }` — one transaction: locks the victim and facility rows (`FOR UPDATE`), frees their old facility's space if moving, takes a space in the new one, sets `Evac_Status = 'Admitted'`. 409 `Facility is full` (nothing changes), 409 if already in that facility, 404 if not a victim or no such facility |
+| POST | `/victims/:personId/discharge` | Dispatcher, Admin | One transaction: frees their space, `Facility_ID = NULL`, `Evac_Status = 'Evacuated'`. 409 if not admitted, 409 if the facility's occupancy is already 0 |
+
+Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from admitting to a facility). `zoneNo` needs `emergencyId`, and the zone must belong to that emergency (400 otherwise). `emergencyId` must exist (400). Changing `evacStatus` of an Admitted victim is 409 (discharge first, #8).
+
+## Medical info (weak entity: owner Person, partial key Info_Number)
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/people/:personId/medical` | Dispatcher, Admin | That person's records, newest first, with the holding facility's name |
+| POST | `/people/:personId/medical` | Dispatcher, Admin | `{ medicalCondition?, allergy?, medication?, mobilityNeeds? }` (at least one). `Info_Number` = next number **for that person** (locks the Person row, then `MAX()+1 … FOR UPDATE`). `Facility_ID` = the facility the person is currently admitted to. 404 if no such person |
+| DELETE | `/people/:personId/medical/:infoNumber` | Admin | 404 if no such record. Deleting the Person deletes their records (`ON DELETE CASCADE`). Deleting a person's highest-numbered record lets that number be reused by the next record (partial key only has to be unique per person) |
+
 ## Still to build (TODO)
 - Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete
-- Victims: CRUD + pages
