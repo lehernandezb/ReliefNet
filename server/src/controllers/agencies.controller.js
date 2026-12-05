@@ -12,12 +12,20 @@ export async function create(req, res) {
   res.status(201).json({ Agency_ID: id });
 }
 
+function agencyIdFrom(req) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'id must be a positive integer');
+  return id;
+}
+
 export async function update(req, res) {
-  const { name } = req.body;
-  if (name !== undefined && !String(name).trim()) {
-    throw new HttpError(400, 'name cannot be empty');
+  const id = agencyIdFrom(req);
+  const body = { ...req.body };
+  if (body.name !== undefined) {
+    body.name = String(body.name).trim();
+    if (!body.name) throw new HttpError(400, 'name cannot be empty');
   }
-  const updated = await q.updateAgency(Number(req.params.id), req.body);
+  const updated = await q.updateAgency(id, body);
   if (updated === null) throw new HttpError(400, 'Nothing to update');
   if (!updated) throw new HttpError(404, 'Agency not found');
   res.json({ ok: true });
@@ -26,7 +34,7 @@ export async function update(req, res) {
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export async function remove(req, res) {
-  const id = Number(req.params.id);
+  const id = agencyIdFrom(req);
   await withTransaction(async (conn) => {
     const info = await q.getAgencyDependents(conn, id);
     if (!info) throw new HttpError(404, 'Agency not found');
@@ -43,7 +51,7 @@ export async function remove(req, res) {
       await q.deleteAgency(conn, id, info.Owner_ID);
     } catch (err) {
       // Safety net for anything else that references the agency (e.g. dispatchers)
-      if (err.errno === 1451) {
+      if (err.code === 'ER_ROW_IS_REFERENCED_2') {
         throw new HttpError(409, 'Agency is still referenced by other records (e.g. dispatchers). Reassign or delete them first.');
       }
       throw err;
