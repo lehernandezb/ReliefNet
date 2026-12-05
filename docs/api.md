@@ -56,6 +56,8 @@ Errors always look like `{ "error": "message" }`.
 | POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: { plateNumber, vehicleType, seats, fuelLevel }, equipment?: { equipmentType, quantity, isMedical } }`. 400 if fuelLevel isn't a whole number 0–100, or seats/quantity isn't a whole number ≥ 0. 409 if the plate number already exists |
 | GET | `/resource-owners` | Admin | Union category: every Resource_Owner with `Owner_Name` and `Owner_Type` (Agency \| Volunteer), for the owner dropdown |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
+| POST | `/facilities` | Admin | `{ name, maxCapacity, kind: 'Shelter'\|'Hospital', address?, currentOccupancy?, staffNumber?, emergencyId?, zoneNo?, shelter?: { isAccessible, hasFood, petFriendly }, hospital?: { erWaitTime, bedsAvailable } }` — inserts Facility plus one subtype row in one transaction, returns `{ Facility_ID }`. `emergencyId` and `zoneNo` must both be set or both omitted (400), and must match an existing zone. 400 if `currentOccupancy` is above `maxCapacity`, if a number isn't a whole number ≥ 0, or if the zone doesn't exist for that emergency. Nothing is saved on any error. A trigger blocks a facility from being both a Shelter and a Hospital ("Facility is already a Shelter (disjoint)") |
+| PATCH | `/facilities/:id/hospital` | Admin, Dispatcher | `{ erWaitTime?, bedsAvailable? }` — only sent fields change (`null` clears one). 400 if neither is sent or a value isn't a whole number ≥ 0, 404 if the facility isn't a hospital |
 | PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity, 409 if it would drop below the number of victims admitted there |
 
 ## Volunteers
@@ -87,5 +89,4 @@ Rules: `evacStatus` is Missing \| Located \| Evacuated (Admitted only comes from
 | DELETE | `/people/:personId/medical/:infoNumber` | Admin | 404 if no such record. Deleting the Person deletes their records (`ON DELETE CASCADE`). Deleting a person's highest-numbered record lets that number be reused by the next record (partial key only has to be unique per person) |
 
 ## Still to build (TODO)
-- Facilities: create (Facility + Shelter|Hospital)
 - Agencies: update / delete

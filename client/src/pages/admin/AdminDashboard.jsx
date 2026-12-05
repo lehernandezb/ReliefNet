@@ -313,39 +313,187 @@ function ResourcesTab() {
 
 function FacilitiesTab() {
   const facilities = useApi('/facilities')
+  const emergencies = useApi('/emergencies')
+  const empty = {
+    name: '', address: '', maxCapacity: '', currentOccupancy: '', staffNumber: '',
+    emergencyId: '', zoneNo: '', kind: 'Shelter',
+    isAccessible: false, hasFood: false, petFriendly: false,
+    erWaitTime: '', bedsAvailable: '',
+  }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const [tableError, setTableError] = useState('')
+
+  // Zones belong to an emergency (weak entity), so only load them once one is picked.
+  // Only use the response if it is for the emergency picked now: when switching quickly,
+  // an older, slower response could otherwise show the previous emergency's zones.
+  const emergency = useApi(form.emergencyId ? `/emergencies/${form.emergencyId}` : null)
+  const zones = emergency.data && String(emergency.data.Emergency_ID) === form.emergencyId
+    ? emergency.data.zones || []
+    : []
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+  const check = (field) => (e) => setForm({ ...form, [field]: e.target.checked })
+  const num = (v) => (v === '' ? null : Number(v))
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    const body = {
+      name: form.name,
+      address: form.address,
+      maxCapacity: num(form.maxCapacity),
+      currentOccupancy: num(form.currentOccupancy),
+      staffNumber: num(form.staffNumber),
+      emergencyId: num(form.emergencyId),
+      zoneNo: num(form.zoneNo),
+      kind: form.kind,
+    }
+    if (form.kind === 'Shelter') {
+      body.shelter = {
+        isAccessible: form.isAccessible,
+        hasFood: form.hasFood,
+        petFriendly: form.petFriendly,
+      }
+    } else {
+      body.hospital = {
+        erWaitTime: num(form.erWaitTime),
+        bedsAvailable: num(form.bedsAvailable),
+      }
+    }
+    try {
+      await api.post('/facilities', body)
+      setForm(empty)
+      facilities.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
 
   async function adjust(id, delta) {
+    setTableError('')
     try {
       await api.patch(`/facilities/${id}/occupancy`, { delta })
       facilities.reload()
     } catch (err) {
-      alert(err.message)
+      setTableError(err.message)
     }
   }
 
   return (
-    <DataTable rows={facilities.data} columns={[
-      { key: 'Name', label: 'Facility', render: (f) => <span className="primary">{f.Name}</span> },
-      { key: 'Kind', label: 'Kind' },
-      { key: 'occ', label: 'Occupancy', render: (f) => (
-        <span className="meter">
-          <span className="meter-track">
-            <span
-              className={`meter-fill${f.Spaces_Left <= 0 ? ' full' : ''}`}
-              style={{ width: `${Math.min(100, (f.Current_Occupancy / f.Max_Capacity) * 100)}%` }}
-            />
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a facility">
+        <input placeholder="Name" value={form.name} onChange={set('name')} required />
+        <input placeholder="Address" value={form.address} onChange={set('address')} />
+        <input type="number" min="0" placeholder="Max capacity" value={form.maxCapacity} onChange={set('maxCapacity')} required />
+        <input type="number" placeholder="Current occupancy" value={form.currentOccupancy} onChange={set('currentOccupancy')} />
+        <input type="number" min="0" placeholder="Staff" value={form.staffNumber} onChange={set('staffNumber')} />
+
+        <select
+          value={form.emergencyId}
+          onChange={(e) => setForm({ ...form, emergencyId: e.target.value, zoneNo: '' })}
+        >
+          <option value="">Emergency (optional)…</option>
+          {(emergencies.data || []).map((em) => (
+            <option key={em.Emergency_ID} value={em.Emergency_ID}>
+              {em.Name} ({em.Type})
+            </option>
+          ))}
+        </select>
+        <select value={form.zoneNo} onChange={set('zoneNo')} disabled={!form.emergencyId} required={!!form.emergencyId}>
+          <option value="">Zone…</option>
+          {zones.map((z) => (
+            <option key={z.Zone_No} value={z.Zone_No}>
+              Zone {z.Zone_No}{z.Name ? `: ${z.Name}` : ''}
+            </option>
+          ))}
+        </select>
+
+        <fieldset className="row" style={{ border: 'none', padding: 0 }}>
+          <legend className="sr-only">Kind</legend>
+          {['Shelter', 'Hospital'].map((k) => (
+            <label key={k}>
+              <input type="radio" name="facility-kind" value={k} checked={form.kind === k} onChange={set('kind')} />{' '}
+              {k}
+            </label>
+          ))}
+        </fieldset>
+
+        {form.kind === 'Shelter' ? (
+          <>
+            <label><input type="checkbox" checked={form.isAccessible} onChange={check('isAccessible')} /> Accessible</label>
+            <label><input type="checkbox" checked={form.hasFood} onChange={check('hasFood')} /> Food</label>
+            <label><input type="checkbox" checked={form.petFriendly} onChange={check('petFriendly')} /> Pet friendly</label>
+          </>
+        ) : (
+          <>
+            <input type="number" min="0" placeholder="ER wait (min)" value={form.erWaitTime} onChange={set('erWaitTime')} />
+            <input type="number" min="0" placeholder="Beds available" value={form.bedsAvailable} onChange={set('bedsAvailable')} />
+          </>
+        )}
+
+        <button type="submit">Add facility</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+
+      {tableError && <p className="error">{tableError}</p>}
+      <DataTable rows={facilities.data} columns={[
+        { key: 'Name', label: 'Facility', render: (f) => <span className="primary">{f.Name}</span> },
+        { key: 'Kind', label: 'Kind' },
+        { key: 'occ', label: 'Occupancy', render: (f) => (
+          <span className="meter">
+            <span className="meter-track">
+              <span
+                className={`meter-fill${f.Spaces_Left <= 0 ? ' full' : ''}`}
+                style={{ width: `${Math.min(100, (f.Current_Occupancy / f.Max_Capacity) * 100)}%` }}
+              />
+            </span>
+            <span className="num">{f.Current_Occupancy} / {f.Max_Capacity}</span>
           </span>
-          <span className="num">{f.Current_Occupancy} / {f.Max_Capacity}</span>
-        </span>
-      ) },
-      { key: 'Spaces_Left', label: 'Spaces left' },
-      { key: 'actions', label: '', render: (f) => (
-        <span className="actions">
-          <button className="small secondary" aria-label={`Remove one person from ${f.Name}`} onClick={() => adjust(f.Facility_ID, -1)}>−1</button>
-          <button className="small secondary" aria-label={`Add one person to ${f.Name}`} onClick={() => adjust(f.Facility_ID, 1)}>+1</button>
-        </span>
-      ) },
-    ]} />
+        ) },
+        { key: 'Spaces_Left', label: 'Spaces left' },
+        { key: 'er', label: 'ER wait (min)', render: (f) => f.Kind === 'Hospital'
+          ? <HospitalStat facility={f} field="ER_Wait_Time" apiField="erWaitTime" onSaved={facilities.reload} onError={setTableError} />
+          : '—' },
+        { key: 'beds', label: 'Beds', render: (f) => f.Kind === 'Hospital'
+          ? <HospitalStat facility={f} field="Beds_Available" apiField="bedsAvailable" onSaved={facilities.reload} onError={setTableError} />
+          : '—' },
+        { key: 'actions', label: '', render: (f) => (
+          <span className="actions">
+            <button className="small secondary" aria-label={`Remove one person from ${f.Name}`} onClick={() => adjust(f.Facility_ID, -1)}>−1</button>
+            <button className="small secondary" aria-label={`Add one person to ${f.Name}`} onClick={() => adjust(f.Facility_ID, 1)}>+1</button>
+          </span>
+        ) },
+      ]} />
+    </>
+  )
+}
+
+/** Number input that saves to PATCH /facilities/:id/hospital on blur or Enter */
+function HospitalStat({ facility, field, apiField, onSaved, onError }) {
+  const value = facility[field]
+
+  async function save(e) {
+    const v = e.target.value
+    if (v === '' || Number(v) === value) return
+    onError('')
+    try {
+      await api.patch(`/facilities/${facility.Facility_ID}/hospital`, { [apiField]: Number(v) })
+      onSaved()
+    } catch (err) {
+      onError(err.message)
+    }
+  }
+
+  return (
+    <input
+      type="number"
+      min="0"
+      style={{ width: 80 }}
+      key={`${facility.Facility_ID}-${field}-${value}`}
+      defaultValue={value ?? ''}
+      onBlur={save}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+    />
   )
 }
 
