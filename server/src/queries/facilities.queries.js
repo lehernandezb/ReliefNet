@@ -43,10 +43,9 @@ export async function adjustOccupancy(conn, facilityId, delta) {
   return {};
 }
 
-// TODO: createFacility (Facility + Shelter|Hospital in a transaction, like createResource)
-
+/** Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction. */
 export async function createFacility(conn, {
-   name, address, maxCapacity, currentOccupancy, staffNumber,
+  name, address, maxCapacity, currentOccupancy, staffNumber,
   emergencyId, zoneNo, kind, shelter, hospital,
 }) {
   const [result] = await conn.query(
@@ -57,7 +56,7 @@ export async function createFacility(conn, {
      staffNumber ?? null, emergencyId ?? null, zoneNo ?? null]
   );
   const id = result.insertId;
-    if (kind === 'Shelter') {
+  if (kind === 'Shelter') {
     await conn.query(
       `INSERT INTO Shelter (Facility_ID, Is_Accessible, Has_Food, Pet_Friendly)
        VALUES (?, ?, ?, ?)`,
