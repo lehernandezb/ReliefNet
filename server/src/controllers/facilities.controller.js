@@ -35,12 +35,26 @@ export async function create(req, res) {
   }
   const max = Number(req.body.maxCapacity);
   if (req.body.maxCapacity == null || req.body.maxCapacity === '' || !Number.isInteger(max) || max < 0) {
-  throw new HttpError(400, 'maxCapacity is required and must be a non-negative integer');
+    throw new HttpError(400, 'maxCapacity is required and must be a non-negative integer');
   }
+  checkWhole(req.body.currentOccupancy, 'currentOccupancy');
+  checkWhole(req.body.staffNumber, 'staffNumber');
+  if (kind === 'Hospital') {
+    checkWhole(req.body.hospital?.erWaitTime, 'erWaitTime');
+    checkWhole(req.body.hospital?.bedsAvailable, 'bedsAvailable');
+  }
+  // Same rule as the CHECK constraint, but with a message that says what's wrong
+  if (Number(req.body.currentOccupancy || 0) > max) {
+    throw new HttpError(400, `currentOccupancy (${req.body.currentOccupancy}) can't be more than maxCapacity (${max})`);
+  }
+
   const hasE = emergencyId != null && emergencyId !== '';
   const hasZ = zoneNo != null && zoneNo !== '';
   if (hasE !== hasZ) {
     throw new HttpError(400, 'emergencyId and zoneNo must be provided together');
+  }
+  if (hasE && !(await q.zoneExists(Number(emergencyId), Number(zoneNo)))) {
+    throw new HttpError(400, `Zone ${zoneNo} doesn't exist for emergency ${emergencyId}`);
   }
 
   const id = await withTransaction((conn) => q.createFacility(conn, req.body));

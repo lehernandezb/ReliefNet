@@ -73,6 +73,15 @@ export async function createFacility(conn, {
   return id;
 }
 
+/** Is (emergencyId, zoneNo) a real evacuation zone? (composite key of the weak entity) */
+export async function zoneExists(emergencyId, zoneNo) {
+  const [rows] = await pool.query(
+    'SELECT 1 FROM Evacuation_Zone WHERE Emergency_ID = ? AND Zone_No = ?',
+    [emergencyId, zoneNo]
+  );
+  return rows.length > 0;
+}
+
 export async function updateHospital(facilityId, { erWaitTime, bedsAvailable }) {
   const sets = [];
   const params = [];
