@@ -126,7 +126,10 @@ function AgenciesTab() {
           if (confirmingId === a.Agency_ID) {
             return (
               <span className="actions">
-                <span>Delete {a.Name}?</span>
+                <span>
+                  Delete {a.Name}?
+                  {a.Responders > 0 && ` ${a.Responders} responder${a.Responders === 1 ? '' : 's'} will have no agency.`}
+                </span>
                 <button className="small" onClick={() => remove(a)}>Yes</button>
                 <button className="small secondary" onClick={() => setConfirmingId(null)}>No</button>
               </span>
@@ -143,6 +146,7 @@ function AgenciesTab() {
     </>
   )
 }
+
 function RespondersTab() {
   const responders = useApi('/responders')
   const agencies = useApi('/agencies')
