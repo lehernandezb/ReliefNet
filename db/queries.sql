@@ -106,11 +106,28 @@ WHERE   z.Status = 'Mandatory'
 GROUP BY e.Emergency_ID, e.Name
 ORDER BY Total_Est_Population DESC;
 
--- Q9. Resource Owners (Agency | Volunteer union)
-SELECT ro.Owner_ID,
-       COALESCE(a.Name, CONCAT(p.First_Name,' ',p.Last_Name)) AS Owner_Name,
-       CASE WHEN a.Agency_ID IS NOT NULL THEN 'Agency' ELSE 'Volunteer' END AS Owner_Type
-FROM Resource_Owner ro
-LEFT JOIN Agency a     ON a.Owner_ID = ro.Owner_ID
-LEFT JOIN Volunteer v  ON v.Owner_ID = ro.Owner_ID
-LEFT JOIN Person p     ON p.Person_ID = v.Person_ID;
+-- Q10. Missing victims per emergency and evacuation zone
+-- (LEFT JOIN keeps missing victims who haven't been placed in a zone yet)
+SELECT  e.Emergency_ID, e.Name AS Emergency,
+        z.Zone_No, COALESCE(z.Name, '(no zone)') AS Zone,
+        COUNT(*) AS Missing_Victims,
+        GROUP_CONCAT(CONCAT(p.First_Name, ' ', p.Last_Name) ORDER BY p.Last_Name SEPARATOR ', ') AS Names
+FROM      Victim v
+JOIN      Person p           ON p.Person_ID    = v.Person_ID
+JOIN      Emergency e        ON e.Emergency_ID = v.Emergency_ID
+LEFT JOIN Evacuation_Zone z  ON z.Emergency_ID = v.Emergency_ID AND z.Zone_No = v.Zone_No
+WHERE     v.Evac_Status = 'Missing'
+GROUP BY  e.Emergency_ID, e.Name, z.Zone_No, z.Name
+ORDER BY  Missing_Victims DESC, e.Name, z.Zone_No;
+
+-- Q11. Resource owners (union category: Agency | Volunteer)
+SELECT  ro.Owner_ID,
+        COALESCE(a.Name, CONCAT(p.First_Name, ' ', p.Last_Name)) AS Owner_Name,
+        CASE WHEN a.Agency_ID IS NOT NULL THEN 'Agency'
+             WHEN v.Person_ID IS NOT NULL THEN 'Volunteer'
+        END AS Owner_Type
+FROM      Resource_Owner ro
+LEFT JOIN Agency a    ON a.Owner_ID = ro.Owner_ID
+LEFT JOIN Volunteer v ON v.Owner_ID = ro.Owner_ID
+LEFT JOIN Person p    ON p.Person_ID = v.Person_ID
+ORDER BY  Owner_Type, Owner_Name;

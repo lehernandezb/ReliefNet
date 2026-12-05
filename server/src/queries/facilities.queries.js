@@ -16,19 +16,36 @@ export async function listFacilities() {
   return rows;
 }
 
-/** Change occupancy by +/- n. The CHECK constraint rejects going over Max_Capacity. */
-export async function adjustOccupancy(facilityId, delta) {
-  const [result] = await pool.query(
+/**
+ * Change occupancy by +/- n. Run inside withTransaction. The CHECK constraint rejects going
+ * over Max_Capacity. Occupancy can't drop below the victims admitted there, or discharging
+ * them later would push it negative. Returns null if the facility doesn't exist.
+ */
+export async function adjustOccupancy(conn, facilityId, delta) {
+  const [[facility]] = await conn.query(
+    'SELECT Current_Occupancy FROM Facility WHERE Facility_ID = ? FOR UPDATE',
+    [facilityId]
+  );
+  if (!facility) return null;
+
+  const [[{ admitted }]] = await conn.query(
+    'SELECT COUNT(*) AS admitted FROM Victim WHERE Facility_ID = ?',
+    [facilityId]
+  );
+  if (facility.Current_Occupancy + delta < admitted) {
+    return { error: `Occupancy can't go below the ${admitted} victim(s) admitted here; discharge them instead` };
+  }
+
+  await conn.query(
     'UPDATE Facility SET Current_Occupancy = Current_Occupancy + ? WHERE Facility_ID = ?',
     [delta, facilityId]
   );
-  return result.affectedRows > 0;
+  return {};
 }
 
-// TODO: createFacility (Facility + Shelter|Hospital in a transaction, like createResource)
-
+/** Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction. */
 export async function createFacility(conn, {
-   name, address, maxCapacity, currentOccupancy, staffNumber,
+  name, address, maxCapacity, currentOccupancy, staffNumber,
   emergencyId, zoneNo, kind, shelter, hospital,
 }) {
   const [result] = await conn.query(
@@ -39,7 +56,7 @@ export async function createFacility(conn, {
      staffNumber ?? null, emergencyId ?? null, zoneNo ?? null]
   );
   const id = result.insertId;
-    if (kind === 'Shelter') {
+  if (kind === 'Shelter') {
     await conn.query(
       `INSERT INTO Shelter (Facility_ID, Is_Accessible, Has_Food, Pet_Friendly)
        VALUES (?, ?, ?, ?)`,
@@ -53,6 +70,15 @@ export async function createFacility(conn, {
     );
   }
   return id;
+}
+
+/** Is (emergencyId, zoneNo) a real evacuation zone? (composite key of the weak entity) */
+export async function zoneExists(emergencyId, zoneNo) {
+  const [rows] = await pool.query(
+    'SELECT 1 FROM Evacuation_Zone WHERE Emergency_ID = ? AND Zone_No = ?',
+    [emergencyId, zoneNo]
+  );
+  return rows.length > 0;
 }
 
 export async function updateHospital(facilityId, { erWaitTime, bedsAvailable }) {

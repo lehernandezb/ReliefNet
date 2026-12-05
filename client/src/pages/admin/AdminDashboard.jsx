@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../api/client'
 import DataTable from '../../components/DataTable'
 import Page from '../../components/Page'
@@ -354,7 +354,7 @@ function ResourcesTab() {
             <input placeholder="Plate number" value={form.plateNumber} onChange={set('plateNumber')} required />
             <input placeholder="Vehicle type" value={form.vehicleType} onChange={set('vehicleType')} />
             <input type="number" min="0" placeholder="Seats" value={form.seats} onChange={set('seats')} />
-            <input type="number" placeholder="Fuel %" value={form.fuelLevel} onChange={set('fuelLevel')} />
+            <input type="number" min="0" max="100" placeholder="Fuel %" value={form.fuelLevel} onChange={set('fuelLevel')} />
           </>
         ) : (
           <>
@@ -398,20 +398,19 @@ function FacilitiesTab() {
     erWaitTime: '', bedsAvailable: '',
   }
   const [form, setForm] = useState(empty)
-  const [zones, setZones] = useState([])
   const [error, setError] = useState('')
   const [tableError, setTableError] = useState('')
+
+  // Zones belong to an emergency (weak entity), so only load them once one is picked.
+  // Only use the response if it is for the emergency picked now: when switching quickly,
+  // an older, slower response could otherwise show the previous emergency's zones.
+  const emergency = useApi(form.emergencyId ? `/emergencies/${form.emergencyId}` : null)
+  const zones = emergency.data && String(emergency.data.Emergency_ID) === form.emergencyId
+    ? emergency.data.zones || []
+    : []
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
   const check = (field) => (e) => setForm({ ...form, [field]: e.target.checked })
   const num = (v) => (v === '' ? null : Number(v))
-
-  // load zones whenever the selected emergency changes
-  useEffect(() => {
-    if (!form.emergencyId) { setZones([]); return }
-    api.get(`/emergencies/${form.emergencyId}`)
-      .then((em) => setZones(em.zones || []))
-      .catch(() => setZones([]))
-  }, [form.emergencyId])
 
   async function add(e) {
     e.preventDefault()
