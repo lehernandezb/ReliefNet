@@ -201,17 +201,113 @@ function TeamsTab() {
 
 function ResourcesTab() {
   const resources = useApi('/resources')
-  // TODO: create-resource form (POST /resources with kind Vehicle | Equipment)
+  const owners = useApi('/resource-owners')
+  const empty = {
+    name: '', location: '', ownerId: '', kind: 'Vehicle',
+    plateNumber: '', vehicleType: '', seats: '', fuelLevel: '',
+    equipmentType: '', quantity: '1', isMedical: false,
+  }
+  const [form, setForm] = useState(empty)
+  const [error, setError] = useState('')
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+  const num = (v) => (v === '' ? null : Number(v))
+
+  async function add(e) {
+    e.preventDefault()
+    setError('')
+    const body = {
+      name: form.name,
+      location: form.location,
+      ownerId: Number(form.ownerId),
+      kind: form.kind,
+    }
+    if (form.kind === 'Vehicle') {
+      body.vehicle = {
+        plateNumber: form.plateNumber,
+        vehicleType: form.vehicleType,
+        seats: num(form.seats),
+        fuelLevel: num(form.fuelLevel),
+      }
+    } else {
+      body.equipment = {
+        equipmentType: form.equipmentType,
+        quantity: Number(form.quantity),
+        isMedical: form.isMedical,
+      }
+    }
+    try {
+      await api.post('/resources', body)
+      setForm(empty)
+      resources.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
-    <DataTable rows={resources.data} columns={[
-      { key: 'Name', label: 'Resource', render: (r) => <span className="primary">{r.Name}</span> },
-      { key: 'Kind', label: 'Kind' },
-      { key: 'detail', label: 'Details', render: (r) => r.Kind === 'Vehicle'
-        ? `${r.Vehicle_Type}, plate ${r.Plate_Number}, fuel ${r.Fuel_Level}%`
-        : `${r.Equipment_Type} × ${r.Quantity}${r.Is_Medical ? ', medical' : ''}` },
-      { key: 'Owner_Name', label: 'Owner' },
-      { key: 'In_Use', label: 'In use', render: (r) => (r.In_Use ? 'Yes' : 'No') },
-    ]} />
+    <>
+      <form className="card row" onSubmit={add} aria-label="Add a resource">
+        <input placeholder="Name" value={form.name} onChange={set('name')} required />
+        <input placeholder="Location" value={form.location} onChange={set('location')} />
+        <select value={form.ownerId} onChange={set('ownerId')} required>
+          <option value="">Owner…</option>
+          {(owners.data || []).map((o) => (
+            <option key={o.Owner_ID} value={o.Owner_ID}>{o.Owner_Name} ({o.Owner_Type})</option>
+          ))}
+        </select>
+
+        <fieldset className="row" style={{ border: 'none', padding: 0 }}>
+          <legend className="sr-only">Kind</legend>
+          {['Vehicle', 'Equipment'].map((k) => (
+            <label key={k}>
+              <input
+                type="radio"
+                name="kind"
+                value={k}
+                checked={form.kind === k}
+                onChange={set('kind')}
+              />{' '}
+              {k}
+            </label>
+          ))}
+        </fieldset>
+
+        {form.kind === 'Vehicle' ? (
+          <>
+            <input placeholder="Plate number" value={form.plateNumber} onChange={set('plateNumber')} required />
+            <input placeholder="Vehicle type" value={form.vehicleType} onChange={set('vehicleType')} />
+            <input type="number" min="0" placeholder="Seats" value={form.seats} onChange={set('seats')} />
+            <input type="number" min="0" max="100" placeholder="Fuel %" value={form.fuelLevel} onChange={set('fuelLevel')} />
+          </>
+        ) : (
+          <>
+            <input placeholder="Equipment type" value={form.equipmentType} onChange={set('equipmentType')} required />
+            <input type="number" min="1" placeholder="Quantity" value={form.quantity} onChange={set('quantity')} />
+            <label>
+              <input
+                type="checkbox"
+                checked={form.isMedical}
+                onChange={(e) => setForm({ ...form, isMedical: e.target.checked })}
+              />{' '}
+              Medical
+            </label>
+          </>
+        )}
+
+        <button type="submit">Add resource</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+
+      <DataTable rows={resources.data} columns={[
+        { key: 'Name', label: 'Resource', render: (r) => <span className="primary">{r.Name}</span> },
+        { key: 'Kind', label: 'Kind' },
+        { key: 'detail', label: 'Details', render: (r) => r.Kind === 'Vehicle'
+          ? `${r.Vehicle_Type}, plate ${r.Plate_Number}, fuel ${r.Fuel_Level}%`
+          : `${r.Equipment_Type} × ${r.Quantity}${r.Is_Medical ? ', medical' : ''}` },
+        { key: 'Owner_Name', label: 'Owner' },
+        { key: 'In_Use', label: 'In use', render: (r) => (r.In_Use ? 'Yes' : 'No') },
+      ]} />
+    </>
   )
 }
 

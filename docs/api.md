@@ -53,7 +53,8 @@ Errors always look like `{ "error": "message" }`.
 | DELETE | `/teams/:id/members/:personId` | Admin | 409 "Assign a new leader first" if they lead this team |
 | PATCH | `/teams/:id/leader` | Admin | `{ personId }` — adds them as a member if needed, then sets the leader (one transaction). 409 if they already lead another team or are from a different agency |
 | GET | `/resources` | Admin, Dispatcher | Vehicle/Equipment details, owner, `In_Use`. `?available=true` |
-| POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: {...}, equipment?: {...} }` |
+| POST | `/resources` | Admin | `{ name, ownerId, location?, kind: 'Vehicle'|'Equipment', vehicle?: { plateNumber, vehicleType, seats, fuelLevel }, equipment?: { equipmentType, quantity, isMedical } }`. 400 if fuelLevel isn't a whole number 0–100, or seats/quantity isn't a whole number ≥ 0. 409 if the plate number already exists |
+| GET | `/resource-owners` | Admin | Union category: every Resource_Owner with `Owner_Name` and `Owner_Type` (Agency \| Volunteer), for the owner dropdown |
 | GET | `/facilities` | any | Shelter/Hospital details, `Spaces_Left` |
 | PATCH | `/facilities/:id/occupancy` | Admin, Dispatcher | `{ delta }` — rejected if it would exceed capacity, 409 if it would drop below the number of victims admitted there |
 
