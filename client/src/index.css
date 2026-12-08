@@ -106,6 +106,7 @@ a:hover { text-decoration: underline; }
 .library-list { gap: 4px; padding: 0 4px; }
 .library-item:hover { background: var(--raised); text-decoration: none; }
 .library-item.active { background: var(--hover); }
+.library-item.static:hover { background: none; }
 .library-item .name { display: block; font-size: 0.875rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .library-empty { padding: 4px 12px; }
 

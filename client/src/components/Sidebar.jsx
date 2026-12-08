@@ -1,4 +1,5 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useApi } from '../hooks/useApi'
 import { PRIORITY_TINT } from '../utils/format'
@@ -31,7 +32,8 @@ const LINKS = {
 export default function Sidebar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const canDispatch = user.role !== 'Client'
+  // Staff can open an emergency's page; clients only see the list
+  const canOpen = user.role !== 'Client'
 
   return (
     <aside className="sidebar">
@@ -69,35 +71,62 @@ export default function Sidebar() {
         </div>
       </div>
 
-      {canDispatch && (
-        <div className="panel library">
-          <EmergencyList />
-        </div>
-      )}
+      <div className="panel library">
+        <EmergencyList canOpen={canOpen} />
+      </div>
     </aside>
   )
 }
 
-/** Quick links to every active emergency; the bar colour is the priority */
-function EmergencyList() {
+/**
+ * Every active or contained emergency, most urgent first; the bar colour is the priority.
+ * Staff get links to each emergency's page, clients a read-only list.
+ */
+function EmergencyList({ canOpen }) {
   const emergencies = useApi('/emergencies')
+  const { pathname } = useLocation()
+
+  // The sidebar stays mounted while the user moves between pages, so reload on every
+  // page change (after the first load) to pick up new emergencies and status changes
+  const firstLoad = useRef(true)
+  const { reload } = emergencies
+  useEffect(() => {
+    if (firstLoad.current) {
+      firstLoad.current = false
+      return
+    }
+    reload()
+  }, [pathname, reload])
+
+  const list = emergencies.data
 
   return (
     <>
-      <p className="library-title">Active emergencies</p>
+      <p className="library-title">Active emergencies{list?.length ? ` (${list.length})` : ''}</p>
       <div className="library-list">
-        {emergencies.data?.length === 0 && <p className="library-empty muted small">Nothing active right now.</p>}
-        {emergencies.data?.map((e) => (
-          <NavLink
-            key={e.Emergency_ID}
-            to={`/dispatcher/emergencies/${e.Emergency_ID}`}
-            className="library-item"
-            style={{ '--tint': PRIORITY_TINT[e.Priority] }}
-          >
-            <span className="name">{e.Name}</span>
-            <span className="muted small">{e.Type}, {e.Priority?.toLowerCase()} priority</span>
-          </NavLink>
-        ))}
+        {!list && !emergencies.error && <p className="library-empty muted small">Loading…</p>}
+        {emergencies.error && <p className="library-empty error small">Couldn't load emergencies: {emergencies.error}</p>}
+        {list?.length === 0 && <p className="library-empty muted small">Nothing active right now.</p>}
+        {list?.map((e) => {
+          const body = (
+            <>
+              <span className="name">{e.Name}</span>
+              <span className="muted small">
+                {e.Type}, {e.Priority?.toLowerCase()} priority{e.Status === 'Contained' ? ', contained' : ''}
+              </span>
+            </>
+          )
+          const style = { '--tint': PRIORITY_TINT[e.Priority] }
+          return canOpen ? (
+            <NavLink key={e.Emergency_ID} to={`/dispatcher/emergencies/${e.Emergency_ID}`} className="library-item" style={style}>
+              {body}
+            </NavLink>
+          ) : (
+            <div key={e.Emergency_ID} className="library-item static" style={style}>
+              {body}
+            </div>
+          )
+        })}
       </div>
     </>
   )
