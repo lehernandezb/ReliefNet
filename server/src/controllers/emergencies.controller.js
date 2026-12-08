@@ -23,11 +23,37 @@ export async function getOne(req, res) {
   res.json({ ...emergency, zones, updates, assignments });
 }
 
+const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
+
+/** Shared checks for create and edit. Only checks the fields that were sent. */
+function checkEmergencyFields({ name, type, priority, latitude, longitude }) {
+  if (name !== undefined && !String(name).trim()) throw new HttpError(400, 'Name cannot be empty');
+  if (type !== undefined && !String(type).trim()) throw new HttpError(400, 'Type cannot be empty');
+  if (priority !== undefined && !PRIORITIES.includes(priority)) {
+    throw new HttpError(400, `Priority must be one of: ${PRIORITIES.join(', ')}`);
+  }
+  const inRange = (v, max) => v === undefined || v === null || v === '' || (Number.isFinite(Number(v)) && Math.abs(Number(v)) <= max);
+  if (!inRange(latitude, 90)) throw new HttpError(400, 'Latitude must be between -90 and 90');
+  if (!inRange(longitude, 180)) throw new HttpError(400, 'Longitude must be between -180 and 180');
+}
+
 export async function create(req, res) {
   const { name, type } = req.body;
   if (!name || !type) throw new HttpError(400, 'Name and type are required');
+  checkEmergencyFields(req.body);
   const id = await q.createEmergency(req.body);
   res.status(201).json({ Emergency_ID: id });
+}
+
+export async function update(req, res) {
+  const id = Number(req.params.id);
+  if (req.body.status !== undefined) {
+    throw new HttpError(400, 'Change the status by posting a status update, so it appears in the timeline');
+  }
+  checkEmergencyFields(req.body);
+  const ok = await q.updateEmergency(id, req.body);
+  if (!ok) throw new HttpError(404, 'Emergency not found');
+  res.json({ ok: true });
 }
 
 /** Dispatcher posts a status update; optionally changes the emergency's status too */
