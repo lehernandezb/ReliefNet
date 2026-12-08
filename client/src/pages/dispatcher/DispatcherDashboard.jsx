@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import DataTable from '../../components/DataTable'
 import Page, { Section } from '../../components/Page'
@@ -7,7 +8,9 @@ import { useApi } from '../../hooks/useApi'
 import { formatDateTime } from '../../utils/format'
 
 export default function DispatcherDashboard() {
-  const emergencies = useApi('/emergencies')
+  const navigate = useNavigate()
+  const [showResolved, setShowResolved] = useState(false)
+  const emergencies = useApi(showResolved ? '/emergencies?all=true' : '/emergencies')
   const requests = useApi('/help-requests?status=Open')
 
   async function setRequestStatus(id, status) {
@@ -25,7 +28,7 @@ export default function DispatcherDashboard() {
       tint="#a3242b"
       sub="Everything that is active or contained right now, most urgent first."
       stats={[
-        ['Active emergencies', list?.length],
+        ['Active emergencies', list?.filter((e) => e.Status !== 'Resolved').length],
         ['Critical priority', list?.filter((e) => e.Priority === 'Critical').length],
         ['Open help requests', requests.data?.length],
         ['Team assignments', sum('Assignments')],
@@ -35,7 +38,14 @@ export default function DispatcherDashboard() {
         ['requests', 'Open help requests'],
       ]}
     >
-      <Section id="emergencies" title="Active emergencies">
+      <Section id="emergencies" title={showResolved ? 'All emergencies' : 'Active emergencies'}>
+        <div className="row" style={{ alignItems: 'center', marginBottom: 12 }}>
+          <button onClick={() => navigate('/dispatcher/emergencies/new')}>New emergency</button>
+          <label className="option" style={{ flex: 'none' }}>
+            <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
+            Show resolved
+          </label>
+        </div>
         <DataTable
           rows={list}
           empty="No active emergencies."

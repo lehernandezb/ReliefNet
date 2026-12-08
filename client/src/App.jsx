@@ -7,6 +7,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import ClientHome from './pages/client/ClientHome'
 import DispatcherDashboard from './pages/dispatcher/DispatcherDashboard'
 import EmergencyDetail from './pages/dispatcher/EmergencyDetail'
+import EmergencyForm from './pages/dispatcher/EmergencyForm'
 import Victims from './pages/dispatcher/Victims'
 import Volunteers from './pages/dispatcher/Volunteers'
 
@@ -23,7 +24,9 @@ export default function App() {
 
           <Route element={<ProtectedRoute roles={['Dispatcher', 'Admin']} />}>
             <Route path="/dispatcher" element={<DispatcherDashboard />} />
+            <Route path="/dispatcher/emergencies/new" element={<EmergencyForm />} />
             <Route path="/dispatcher/emergencies/:id" element={<EmergencyDetail />} />
+            <Route path="/dispatcher/emergencies/:id/edit" element={<EmergencyForm />} />
             <Route path="/dispatcher/victims" element={<Victims />} />
             <Route path="/dispatcher/volunteers" element={<Volunteers />} />
           </Route>

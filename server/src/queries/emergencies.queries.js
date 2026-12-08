@@ -46,9 +46,26 @@ export async function createEmergency({ name, type, priority, location, latitude
   const [result] = await pool.query(
     `INSERT INTO Emergency (Name, Type, Priority, Location, Latitude, Longitude)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [name, type, priority || 'Medium', location || null, latitude ?? null, longitude ?? null]
+    [name, type, priority || 'Medium', location || null, latitude === '' ? null : latitude ?? null, longitude === '' ? null : longitude ?? null]
   );
   return result.insertId;
+}
+
+/** Edit an emergency's details. Only the fields that were sent change; Status is changed through status updates. */
+export async function updateEmergency(id, { name, type, priority, location, latitude, longitude }) {
+  const fields = { Name: name, Type: type, Priority: priority, Location: location, Latitude: latitude, Longitude: longitude };
+  const sets = Object.entries(fields).filter(([, value]) => value !== undefined);
+
+  if (sets.length === 0) {
+    const [rows] = await pool.query('SELECT 1 FROM Emergency WHERE Emergency_ID = ?', [id]);
+    return rows.length > 0;
+  }
+
+  const [result] = await pool.query(
+    `UPDATE Emergency SET ${sets.map(([col]) => `${col} = ?`).join(', ')} WHERE Emergency_ID = ?`,
+    [...sets.map(([, value]) => (value === '' ? null : value)), id]
+  );
+  return result.affectedRows > 0;
 }
 
 /**

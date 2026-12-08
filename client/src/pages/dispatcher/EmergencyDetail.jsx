@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import DataTable from '../../components/DataTable'
 import Page, { Section } from '../../components/Page'
@@ -10,6 +10,7 @@ import { formatDateTime, PRIORITY_TINT } from '../../utils/format'
 
 export default function EmergencyDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const isDispatcher = user.role === 'Dispatcher'
   const emergency = useApi(`/emergencies/${id}`)
@@ -40,6 +41,7 @@ export default function EmergencyDetail() {
           <StatusBadge value={e.Priority} />
           <StatusBadge value={e.Status} />
           <span>{e.Type} at {e.Location}</span>
+          <button className="small secondary" onClick={() => navigate(`/dispatcher/emergencies/${id}/edit`)}>Edit</button>
         </>
       }
       stats={[
