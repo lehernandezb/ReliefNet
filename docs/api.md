@@ -20,6 +20,7 @@ Errors always look like `{ "error": "message" }`.
 | GET | `/emergencies` | any | Non-resolved, ordered by priority. `?all=true` includes resolved. Includes `Open_Requests`, `Assignments` counts |
 | GET | `/emergencies/:id` | any | Emergency + `zones[]`, `updates[]` (newest first), `assignments[]` |
 | POST | `/emergencies` | Admin, Dispatcher | `{ name, type, priority?, location?, latitude?, longitude? }` |
+| PATCH | `/emergencies/:id` | Admin, Dispatcher | `{ name?, type?, priority?, location?, latitude?, longitude? }` — only the sent fields change. Sending `status` is refused (400): post a status update instead so it appears in the timeline. 404 if no such emergency |
 | POST | `/emergencies/:id/updates` | Dispatcher | `{ newStatus, notes? }` — if newStatus is Active/Contained/Resolved, the emergency's status changes too |
 | POST | `/emergencies/:id/zones` | Admin, Dispatcher | `{ name, status?, estPopulation? }` — `Zone_No` is the next number for that emergency. Status defaults to Advisory. Mandatory also posts a status update |
 | PATCH | `/emergencies/:id/zones/:zoneNo` | Admin, Dispatcher | `{ status?, name?, estPopulation? }` — status is Advisory \| Mandatory \| Cleared. Changing to Mandatory posts a status update |
