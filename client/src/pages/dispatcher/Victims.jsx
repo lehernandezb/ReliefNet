@@ -95,7 +95,6 @@ export default function Victims() {
                         <option key={f.Facility_ID} value={f.Facility_ID}>{f.Name} ({f.Spaces_Left} left)</option>
                       ))}
                     </select>
-                    {v.Facility_ID && <button className="small secondary" onClick={() => discharge(v.Person_ID)}>Discharge</button>}
                     <button className="small secondary" onClick={() => setMedicalFor(v)}>Medical</button>
                     {v.Facility_ID && <button className="small secondary" onClick={() => window.confirm(`Discharge ${v.Name} from ${v.Facility_Name}?`) && discharge(v.Person_ID)}>Discharge</button>}
                   </div>
