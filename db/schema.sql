@@ -79,7 +79,10 @@ CREATE TABLE Response_Team (
   Latitude  DECIMAL(9,6),
   Longitude DECIMAL(9,6),
   Size      INT CHECK (Size >= 0),
-  Leader_ID INT UNIQUE,                 -- 1:1 lead responder
+
+  -- The team's lead responder (1:1)
+  Leader_ID INT UNIQUE,
+
   Agency_ID INT NOT NULL,
   FOREIGN KEY (Leader_ID) REFERENCES Responder(Person_ID) ON DELETE SET NULL,
   FOREIGN KEY (Agency_ID) REFERENCES Agency(Agency_ID)
@@ -147,7 +150,10 @@ CREATE TABLE Shelter (
 
 CREATE TABLE Hospital (
   Facility_ID    INT PRIMARY KEY,
-  ER_Wait_Time   INT,               -- minutes
+
+  -- In minutes
+  ER_Wait_Time   INT,
+
   Beds_Available INT CHECK (Beds_Available >= 0),
   FOREIGN KEY (Facility_ID) REFERENCES Facility(Facility_ID) ON DELETE CASCADE
 );
@@ -158,7 +164,10 @@ CREATE TABLE Victim (
   Last_Known_Loc VARCHAR(255),
   Emergency_ID   INT,
   Zone_No        INT,
-  Facility_ID    INT,               -- current facility (admitted to)
+
+  -- Current facility (admitted to)
+  Facility_ID    INT,
+
   FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE CASCADE,
   FOREIGN KEY (Emergency_ID, Zone_No)
     REFERENCES Evacuation_Zone(Emergency_ID, Zone_No) ON DELETE SET NULL,
@@ -203,7 +212,10 @@ CREATE TABLE Vehicle (
   Plate_Number VARCHAR(20) UNIQUE,
   Vehicle_Type VARCHAR(50),
   Seats        INT CHECK (Seats >= 0),
-  Fuel_Level   INT CHECK (Fuel_Level BETWEEN 0 AND 100),   -- percent
+
+  -- Percent
+  Fuel_Level   INT CHECK (Fuel_Level BETWEEN 0 AND 100),
+
   FOREIGN KEY (Resource_ID) REFERENCES Resource(Resource_ID) ON DELETE CASCADE
 );
 
@@ -283,7 +295,10 @@ CREATE TABLE Dispatch_Assignment (
   Priority           ENUM('Low','Medium','High','Critical') NOT NULL DEFAULT 'Medium',
   Status             ENUM('Assigned','En Route','On Scene','Completed','Cancelled') NOT NULL DEFAULT 'Assigned',
   Assigned_Date      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ETA                INT,               -- minutes
+
+  -- In minutes
+  ETA                INT,
+
   Is_Sys_Recommended BOOLEAN NOT NULL DEFAULT FALSE,
   Team_ID            INT NOT NULL,
   Dispatcher_ID      INT NOT NULL,
