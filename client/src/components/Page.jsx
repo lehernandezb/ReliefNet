@@ -1,16 +1,3 @@
-/**
- * Page frame used by every screen:
- *   title card  ->  key figures  ->  section tabs  ->  content (+ optional side column)
- *
- *   <Page title="Bow River Flood" tint="#a3242b"
- *         crumbs={<Link to="/dispatcher">Emergencies</Link>}
- *         sub={<>Flood in Sunnyside</>}
- *         stats={[['Teams assigned', 2], ['Evacuation zones', 2]]}
- *         sections={[['assignments', 'Assignments'], ['zones', 'Evacuation zones']]}
- *         aside={<Section id="timeline" title="Timeline">…</Section>}>
- *     <Section id="assignments" title="Assignments">…</Section>
- *   </Page>
- */
 export default function Page({ title, crumbs, sub, tint, stats, sections, tabs, aside, children }) {
   return (
     <div className="page">
@@ -50,7 +37,6 @@ export default function Page({ title, crumbs, sub, tint, stats, sections, tabs, 
   )
 }
 
-/** A titled block of a page. Give it an id to make it reachable from the section tabs. */
 export function Section({ id, title, note, children }) {
   return (
     <section className="section" id={id}>

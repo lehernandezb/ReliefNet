@@ -2,7 +2,6 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { HOME_BY_ROLE, useAuth } from '../context/AuthContext'
 import Sidebar from './Sidebar'
 
-/** Wraps a group of pages: must be logged in AND have one of the allowed roles */
 export default function ProtectedRoute({ roles }) {
   const { user, loading } = useAuth()
 

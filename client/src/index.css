@@ -1,9 +1,3 @@
-/* ReliefNet UI
-   Dark shell (sidebar + main panel). Inside the main panel every page reads
-   like a reference sheet: title card, key figures, section tabs, then
-   compact bordered tables.
-   Change --accent to re-theme the whole app. */
-
 :root {
   --canvas: #000;
   --base: #121212;

@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api/client'
 
-/**
- * Load data from a GET endpoint.
- *   const { data, error, loading, reload } = useApi('/emergencies')
- * Call reload() after a POST/PATCH to refresh.
- */
 export function useApi(path) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)

@@ -19,7 +19,6 @@ export default function Victims() {
   const [error, setError] = useState('')
   const [medicalFor, setMedicalFor] = useState(null) // victim whose medical panel is open
 
-  // Every row action: call the API, show any error, then reload victims and facility space
   async function run(action) {
     setError('')
     try {

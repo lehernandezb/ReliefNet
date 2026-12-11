@@ -8,7 +8,6 @@ const TYPES = ['Flood', 'Wildfire', 'Earthquake', 'Storm', 'Other']
 const PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
 const EMPTY = { name: '', type: 'Flood', priority: 'Medium', location: '', latitude: '', longitude: '' }
 
-/** Used for both /dispatcher/emergencies/new and /dispatcher/emergencies/:id/edit */
 export default function EmergencyForm() {
   const { id } = useParams()
   const editing = Boolean(id)

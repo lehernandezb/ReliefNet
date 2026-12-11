@@ -1,8 +1,3 @@
-// Small fetch wrapper: adds the JWT, parses JSON, throws readable errors.
-//   import { api } from '../api/client';
-//   const emergencies = await api.get('/emergencies');
-//   await api.post('/help-requests', { type, emergencyId });
-
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'reliefnet_token';
 
