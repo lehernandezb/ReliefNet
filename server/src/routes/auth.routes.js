@@ -5,7 +5,10 @@ import * as c from '../controllers/auth.controller.js';
 const router = Router();
 
 router.post('/login', c.login);
-router.post('/register', c.register);       // public sign-up -> Client
+
+// Public sign-up -> Client
+router.post('/register', c.register);
+
 router.get('/me', authenticate, c.me);
 
 export default router;

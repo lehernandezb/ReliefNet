@@ -41,6 +41,7 @@ export async function create(req, res) {
     checkWhole(req.body.hospital?.erWaitTime, 'erWaitTime');
     checkWhole(req.body.hospital?.bedsAvailable, 'bedsAvailable');
   }
+
   // Same rule as the CHECK constraint, but with a message that says what's wrong
   if (Number(req.body.currentOccupancy || 0) > max) {
     throw new HttpError(400, `currentOccupancy (${req.body.currentOccupancy}) can't be more than maxCapacity (${max})`);
@@ -62,6 +63,7 @@ export async function create(req, res) {
 export async function updateHospital(req, res) {
   const facilityId = Number(req.params.id);
   if (!Number.isInteger(facilityId) || facilityId <= 0) throw new HttpError(400, 'id must be a positive integer');
+
   // ER_Wait_Time has no CHECK in the schema, so validate it here
   checkWhole(req.body.erWaitTime, 'erWaitTime');
   checkWhole(req.body.bedsAvailable, 'bedsAvailable');

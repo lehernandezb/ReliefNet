@@ -12,7 +12,7 @@ export async function listAgencies() {
   return rows;
 }
 
-/** Union category insert: new Resource_Owner first, then Agency pointing at it (transaction) */
+// Union category insert: new Resource_Owner first, then Agency pointing at it (transaction)
 export async function createAgency(conn, { name, type, contact }) {
   const [owner] = await conn.query('INSERT INTO Resource_Owner () VALUES ()');
   const [result] = await conn.query(
@@ -48,10 +48,12 @@ export async function getAgencyDependents(conn, agencyId) {
      FOR UPDATE`,
     [agencyId]
   );
-  return row; // undefined if the agency doesn't exist
+
+  // Undefined if the agency doesn't exist
+  return row;
 }
 
-/** Delete the Agency first (it points at Resource_Owner), then the owner row. Call in a transaction. */
+// Delete the Agency first (it points at Resource_Owner), then the owner row. Call in a transaction.
 export async function deleteAgency(conn, agencyId, ownerId) {
   await conn.query('DELETE FROM Agency WHERE Agency_ID = ?', [agencyId]);
   await conn.query('DELETE FROM Resource_Owner WHERE Owner_ID = ?', [ownerId]);

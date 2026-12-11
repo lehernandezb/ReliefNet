@@ -3,10 +3,8 @@ import { HttpError } from '../middleware/errorHandler.js';
 
 const AVG_SPEED_KMH = 50;
 
-/**
- * System recommendation: closest AVAILABLE teams to an emergency.
- * ST_Distance_Sphere returns metres between two (lng, lat) points.
- */
+// System recommendation: closest AVAILABLE teams to an emergency.
+// ST_Distance_Sphere returns metres between two (lng, lat) points.
 export async function recommendTeams(emergencyId, limit = 3) {
   const [rows] = await pool.query(
     `SELECT t.Team_ID, t.Team_Name, t.Specialty, t.Size, a.Name AS Agency,
@@ -43,7 +41,7 @@ export async function listAssignments({ emergencyId } = {}) {
   return rows;
 }
 
-/** Create assignment + attach resources + mark team Deployed (call inside a transaction) */
+// Create assignment + attach resources + mark team Deployed (call inside a transaction)
 export async function createAssignment(conn, a) {
   const [team] = await conn.query(
     'SELECT Status FROM Response_Team WHERE Team_ID = ? FOR UPDATE',
@@ -73,7 +71,7 @@ export async function createAssignment(conn, a) {
   return assignmentId;
 }
 
-/** Update status; when an assignment ends, free the team again (call inside a transaction) */
+// Update status; when an assignment ends, free the team again (call inside a transaction)
 export async function updateAssignmentStatus(conn, assignmentId, status) {
   const [rows] = await conn.query(
     'SELECT Team_ID FROM Dispatch_Assignment WHERE Assignment_ID = ?',

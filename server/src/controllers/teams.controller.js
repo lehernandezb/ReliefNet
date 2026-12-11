@@ -23,7 +23,7 @@ function checkTeamBody({ teamName, size, latitude, longitude }) {
   }
 }
 
-/** Team members (and leaders) must work for the agency that owns the team */
+// Team members (and leaders) must work for the agency that owns the team
 async function checkSameAgency(conn, team, personId) {
   const responder = await q.getResponder(conn, personId);
   if (!responder) throw new HttpError(404, 'Responder not found');

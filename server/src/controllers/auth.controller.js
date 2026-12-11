@@ -28,7 +28,7 @@ export async function login(req, res) {
   res.json({ token: signToken(user), user });
 }
 
-/** Public sign-up creates a Client account */
+// Public sign-up creates a Client account
 export async function register(req, res) {
   const { firstName, lastName, email, phone, username, password } = req.body;
   if (!firstName || !lastName || !username || !password) {

@@ -94,7 +94,7 @@ export async function removeMember(conn, teamId, personId) {
   return result.affectedRows;
 }
 
-/** A leader must be a member: add them (if needed), then set Leader_ID (call inside a transaction) */
+// A leader must be a member: add them (if needed), then set Leader_ID (call inside a transaction)
 export async function setLeader(conn, teamId, personId) {
   await conn.query('INSERT IGNORE INTO Team_Member (Person_ID, Team_ID) VALUES (?, ?)', [personId, teamId]);
   await conn.query('UPDATE Response_Team SET Leader_ID = ? WHERE Team_ID = ?', [personId, teamId]);

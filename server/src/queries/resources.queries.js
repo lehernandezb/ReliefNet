@@ -46,8 +46,7 @@ export async function createResource(conn, { name, location, ownerId, kind, vehi
   return id;
 }
 
-
-/** Union of Agency and Volunteer owners, for the "Owner" dropdown */
+// Union of Agency and Volunteer owners, for the "Owner" dropdown
 export async function listResourceOwners() {
   const [rows] = await pool.query(
     `SELECT ro.Owner_ID,

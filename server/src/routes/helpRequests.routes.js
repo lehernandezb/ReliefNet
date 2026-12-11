@@ -4,7 +4,9 @@ import * as c from '../controllers/helpRequests.controller.js';
 
 const router = Router();
 
-router.get('/', c.list);                                  // clients see only their own
+// Clients see only their own
+router.get('/', c.list);
+
 router.post('/', requireRole('Client'), c.create);
 router.patch('/:id/status', requireRole('Dispatcher', 'Admin'), c.updateStatus);
 

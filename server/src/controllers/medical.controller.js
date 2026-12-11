@@ -16,6 +16,7 @@ export async function list(req, res) {
 
 export async function create(req, res) {
   const personId = positiveInt(req.params.personId, 'personId');
+
   // Trim so a field with only spaces counts as empty (stored as NULL)
   const record = Object.fromEntries(
     FIELDS.map((field) => [field, typeof req.body[field] === 'string' ? req.body[field].trim() : req.body[field]])

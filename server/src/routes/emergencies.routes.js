@@ -4,7 +4,9 @@ import * as c from '../controllers/emergencies.controller.js';
 
 const router = Router();
 
-router.get('/', c.list);                                          // any logged-in user
+// Any logged-in user
+router.get('/', c.list);
+
 router.get('/:id', c.getOne);
 router.post('/', requireRole('Admin', 'Dispatcher'), c.create);
 router.patch('/:id', requireRole('Admin', 'Dispatcher'), c.update);

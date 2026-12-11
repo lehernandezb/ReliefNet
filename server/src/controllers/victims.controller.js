@@ -11,6 +11,7 @@ async function checkVictimFields({ evacStatus, emergencyId, zoneNo }) {
   if (zoneNo && !emergencyId) {
     throw new HttpError(400, 'zoneNo needs an emergencyId (a zone belongs to an emergency)');
   }
+
   // With no zone, MySQL skips the composite FK entirely, so an unknown emergency would be saved
   if (emergencyId && !(await q.emergencyExists(emergencyId))) {
     throw new HttpError(400, 'Emergency does not exist');
@@ -46,6 +47,7 @@ export async function createFromPerson(req, res) {
 export async function update(req, res) {
   const personId = personIdFrom(req);
   const body = { ...req.body };
+
   // Changing the emergency clears the old zone unless a new one is sent with it
   if (body.emergencyId !== undefined && body.zoneNo === undefined) body.zoneNo = null;
   if (body.zoneNo && body.emergencyId === undefined) {
@@ -55,6 +57,7 @@ export async function update(req, res) {
 
   const current = await q.getVictimStatus(personId);
   if (!current) throw new HttpError(404, 'Victim not found');
+
   // Admitted victims still hold a Facility_ID; leaving that state goes through discharge
   if (current === 'Admitted' && body.evacStatus !== undefined) {
     throw new HttpError(409, 'Victim is admitted to a facility; discharge them first');

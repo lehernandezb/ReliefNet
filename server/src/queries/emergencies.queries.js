@@ -116,7 +116,7 @@ export async function updateZone(conn, emergencyId, zoneNo, { name, status, estP
   );
 }
 
-/** Keep Emergency.Status in sync when an update uses one of its enum values */
+// Keep Emergency.Status in sync when an update uses one of its enum values
 export async function setEmergencyStatus(conn, emergencyId, status) {
   await conn.query(
     `UPDATE Emergency

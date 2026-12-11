@@ -27,7 +27,7 @@ export async function listVictims({ emergencyId } = {}) {
   return rows;
 }
 
-/** Brand-new person who is a victim: Person (superclass) -> Victim (subclass). Run in withTransaction. */
+// Brand-new person who is a victim: Person (superclass) -> Victim (subclass). Run in withTransaction.
 export async function createVictim(conn, { firstName, lastName, dob, phone, address, ...victim }) {
   const [person] = await conn.query(
     'INSERT INTO Person (First_Name, Last_Name, DOB, Phone, Address) VALUES (?, ?, ?, ?, ?)',
@@ -122,7 +122,7 @@ export async function dischargeVictim(conn, personId) {
   return { facilityId: victim.Facility_ID };
 }
 
-/** Victim.Emergency_ID has no FK of its own (only the composite one to the zone), so check it here. */
+// Victim.Emergency_ID has no FK of its own (only the composite one to the zone), so check it here.
 export async function emergencyExists(emergencyId) {
   const [rows] = await pool.query('SELECT 1 FROM Emergency WHERE Emergency_ID = ?', [emergencyId]);
   return rows.length > 0;

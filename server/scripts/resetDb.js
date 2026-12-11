@@ -31,6 +31,7 @@ try {
 
   console.log('-> triggers.sql');
   await conn.query(`USE ${process.env.DB_NAME || 'reliefnet'}`);
+
   // Triggers have BEGIN...END bodies, so send them one at a time
   const triggers = (await read('triggers.sql'))
     .split('-- ;;')

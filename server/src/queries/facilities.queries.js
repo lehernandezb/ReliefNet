@@ -1,6 +1,6 @@
 import { pool } from '../db.js';
 
-/** Facilities with subtype (Shelter | Hospital) and spaces left */
+// Facilities with subtype (Shelter | Hospital) and spaces left
 export async function listFacilities() {
   const [rows] = await pool.query(
     `SELECT f.*,
@@ -38,7 +38,7 @@ export async function adjustOccupancy(conn, facilityId, delta) {
   return {};
 }
 
-/** Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction. */
+// Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction.
 export async function createFacility(conn, {
   name, address, maxCapacity, currentOccupancy, staffNumber,
   emergencyId, zoneNo, kind, shelter, hospital,

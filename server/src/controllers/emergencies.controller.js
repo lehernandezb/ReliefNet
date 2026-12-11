@@ -88,6 +88,7 @@ function logMandatory(conn, req, emergencyId, zoneName) {
     emergencyId,
     newStatus: 'Mandatory evacuation',
     notes: `Mandatory evacuation ordered for ${zoneName}`,
+
     // Dispatcher_ID references Dispatcher, so an Admin's change is logged as "system"
     dispatcherId: req.user.role === 'Dispatcher' ? req.user.userId : null,
   });
