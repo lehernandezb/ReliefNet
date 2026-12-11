@@ -32,6 +32,7 @@ const LINKS = {
 export default function Sidebar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+
   // Staff can open an emergency's page; clients only see the list
   const canOpen = user.role !== 'Client'
 

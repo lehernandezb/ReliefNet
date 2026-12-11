@@ -9,17 +9,29 @@
   --line: rgb(var(--ink) / 0.1);
   --accent: #fff;
   --accent-hover: #d9d9d9;
-  --ok: #58c98b;            /* "good" statuses only: Available, Resolved… */
+
+  /* Only for "good" statuses: Available, Resolved… */
+  --ok: #58c98b;
+
   --danger: #f3727f;
-  --ink: 255 255 255;       /* used at low opacity for rules and hover tints */
-  --on-accent: #000;        /* text on top of --accent */
+
+  /* Used at low opacity for rules and hover tints */
+  --ink: 255 255 255;
+
+  /* Text on top of --accent */
+  --on-accent: #000;
+
   --tab-hover: #3d3d3d;
   --tag-red: #ff8b96;
   --tag-orange: #ffb04a;
   --tag-yellow: #f0d658;
   --tag-blue: #7db4f8;
-  --radius: 4px;            /* panels and cards */
-  --radius-sm: 2px;         /* buttons, inputs, rows, pills */
+
+  /* Panels and cards */
+  --radius: 4px;
+
+  /* Buttons, inputs, rows, pills */
+  --radius-sm: 2px;
 
   font: 0.9375rem/1.5 Figtree, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
   color: var(--text);

@@ -26,6 +26,7 @@ async function request(method, path, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) tokenStore.clear();
+
     // Vite returns an empty 500 when the Express server isn't running
     throw new Error(data.error || (res.status >= 500
       ? 'Cannot reach the API — is the server running? (npm run server)'

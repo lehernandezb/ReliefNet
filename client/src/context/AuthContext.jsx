@@ -48,7 +48,7 @@ export function AuthProvider({ children }) {
 // oxlint-disable-next-line react/only-export-components
 export const useAuth = () => useContext(AuthContext)
 
-/** Where each role lands after logging in */
+// Where each role lands after logging in
 // oxlint-disable-next-line react/only-export-components
 export const HOME_BY_ROLE = {
   Admin: '/admin',

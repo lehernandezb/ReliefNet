@@ -4,7 +4,8 @@ import './index.css'
 import App from './App.jsx'
 import { applyTheme } from './theme'
 
-applyTheme() // before the first render, so there is no flash of the wrong mode
+// Before the first render, so there is no flash of the wrong mode
+applyTheme()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

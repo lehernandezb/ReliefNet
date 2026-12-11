@@ -586,7 +586,9 @@ function TeamMembersPanel({ team, onChange, onClose }) {
     try {
       await action()
       members.reload()
-      onChange() // refresh member count and leader name in the teams table
+
+      // Refresh member count and leader name in the teams table
+      onChange()
     } catch (err) {
       setError(err.message)
     }

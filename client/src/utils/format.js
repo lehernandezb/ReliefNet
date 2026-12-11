@@ -1,4 +1,4 @@
-/** The API returns DATETIME as 'YYYY-MM-DD HH:MM:SS'. Show it as "Nov 12, 2:30 PM". */
+// The API returns DATETIME as 'YYYY-MM-DD HH:MM:SS'. Show it as "Nov 12, 2:30 PM".
 export function formatDateTime(value) {
   if (!value) return '—'
   const d = new Date(String(value).replace(' ', 'T'))
