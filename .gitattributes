@@ -1,5 +1,3 @@
-# Store text files with LF line endings in the repo; each computer checks them out
-# in its own style (CRLF on Windows). Stops line-ending-only diffs between teammates.
 * text=auto
 
 # Never touch binaries

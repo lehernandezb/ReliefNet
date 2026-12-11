@@ -3,6 +3,8 @@
 CPSC 471 Group 38 — a web app for coordinating emergencies, response teams, resources and shelters.
 Luis Hernandez · Kayden Le · Nathan Chung · Roman Terzi
 
+Oftentimes, during a relief effort for a natural disaster, coordination is typically handled through the means of calls, spreadsheets, and a multitude of different agencies. This often makes coordination difficult, which can hinder the effectiveness of a response. In a real-life scenario, this can ultimately lead to the loss of property, infrastructure, or worse, the loss of life. ReliefNet is a web app that pools all of these data sources into one database for swift and seamless emergency coordination.
+
 ## Requirements
 
 - Node.js 20+
