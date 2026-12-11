@@ -6,7 +6,6 @@ export async function list(_req, res) {
   res.json(await q.listFacilities());
 }
 
-/** Body: { delta: number } — e.g. +3 when people check in, -1 when someone leaves */
 export async function adjustOccupancy(req, res) {
   const delta = Number(req.body.delta);
   if (!Number.isInteger(delta)) throw new HttpError(400, 'delta must be a whole number');
@@ -20,7 +19,6 @@ export async function adjustOccupancy(req, res) {
   res.json({ ok: true });
 }
 
-/** Optional whole number >= 0; undefined / null / '' means "not given" */
 function checkWhole(value, field) {
   if (value === undefined || value === null || value === '') return;
   const n = Number(value);
@@ -43,6 +41,7 @@ export async function create(req, res) {
     checkWhole(req.body.hospital?.erWaitTime, 'erWaitTime');
     checkWhole(req.body.hospital?.bedsAvailable, 'bedsAvailable');
   }
+
   // Same rule as the CHECK constraint, but with a message that says what's wrong
   if (Number(req.body.currentOccupancy || 0) > max) {
     throw new HttpError(400, `currentOccupancy (${req.body.currentOccupancy}) can't be more than maxCapacity (${max})`);
@@ -64,8 +63,8 @@ export async function create(req, res) {
 export async function updateHospital(req, res) {
   const facilityId = Number(req.params.id);
   if (!Number.isInteger(facilityId) || facilityId <= 0) throw new HttpError(400, 'id must be a positive integer');
-  // ER_Wait_Time has no CHECK in the schema, so this is the only thing stopping a negative wait.
-  // null is allowed and clears the value.
+
+  // ER_Wait_Time has no CHECK in the schema, so validate it here
   checkWhole(req.body.erWaitTime, 'erWaitTime');
   checkWhole(req.body.bedsAvailable, 'bedsAvailable');
 

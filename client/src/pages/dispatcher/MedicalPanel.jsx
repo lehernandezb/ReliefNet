@@ -3,10 +3,6 @@ import { api } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useApi } from '../../hooks/useApi'
 
-/**
- * Medical records for one person (weak entity: owner Person, partial key Info_Number).
- * Mobility needs and allergies are highlighted, since a dispatcher needs those first.
- */
 export default function MedicalPanel({ person, onClose }) {
   const { user } = useAuth()
   const records = useApi(`/people/${person.Person_ID}/medical`)

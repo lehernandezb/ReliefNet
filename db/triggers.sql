@@ -1,11 +1,6 @@
 -- =====================================================================
 -- Triggers that enforce EERD constraints MySQL can't express with
 -- CHECK / FK alone. Run after schema.sql.
---
--- Note: no DELIMITER lines — this file is run by server/scripts/resetDb.js,
--- which sends each statement to MySQL directly. (DELIMITER is only a
--- mysql command-line client thing.) Statements are separated by a line
--- containing only the separator marker (two dashes, a space, two semicolons).
 -- =====================================================================
 
 -- Disjoint: a Resource is a Vehicle OR Equipment, never both

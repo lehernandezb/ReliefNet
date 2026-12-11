@@ -2,7 +2,7 @@
 -- ReliefNet — CPSC 471 Group 38
 -- Schema built from 471-Project-RM-Group-38.pdf
 --
--- Changes from the RM (discuss with the group, then update the RM/report):
+-- Changes from the RM:
 --   1. Team_Member (Responder <-> Response_Team, M:N per EERD) replaces Responder.Team_ID
 --   2. Volunteer_Emergency (Volunteer <-> Emergency, M:N per EERD) added
 --   3. System_User gets Password_Hash (needed for login)
@@ -11,10 +11,8 @@
 --      Shelter.Accessible -> Is_Accessible,
 --      Medical_Info.Condition -> Medical_Condition
 --   6. Fixed typo: Is_Sys_Recommened -> Is_Sys_Recommended
---   7. Group decisions: Admin has one Agency_ID; Victim.Facility_ID = current facility only; 
+--   7. Group decisions: Admin has one Agency_ID; Victim.Facility_ID = current facility only;
 --   Medical_Info.Facility_ID = facility holding the record.
---
--- Tables are created in dependency order (parents before children).
 -- =====================================================================
 
 DROP DATABASE IF EXISTS reliefnet;
@@ -81,7 +79,10 @@ CREATE TABLE Response_Team (
   Latitude  DECIMAL(9,6),
   Longitude DECIMAL(9,6),
   Size      INT CHECK (Size >= 0),
-  Leader_ID INT UNIQUE,                 -- 1:1 lead responder
+
+  -- The team's lead responder (1:1)
+  Leader_ID INT UNIQUE,
+
   Agency_ID INT NOT NULL,
   FOREIGN KEY (Leader_ID) REFERENCES Responder(Person_ID) ON DELETE SET NULL,
   FOREIGN KEY (Agency_ID) REFERENCES Agency(Agency_ID)
@@ -149,7 +150,10 @@ CREATE TABLE Shelter (
 
 CREATE TABLE Hospital (
   Facility_ID    INT PRIMARY KEY,
-  ER_Wait_Time   INT,               -- minutes
+
+  -- In minutes
+  ER_Wait_Time   INT,
+
   Beds_Available INT CHECK (Beds_Available >= 0),
   FOREIGN KEY (Facility_ID) REFERENCES Facility(Facility_ID) ON DELETE CASCADE
 );
@@ -160,7 +164,10 @@ CREATE TABLE Victim (
   Last_Known_Loc VARCHAR(255),
   Emergency_ID   INT,
   Zone_No        INT,
-  Facility_ID    INT,               -- current facility (admitted to)
+
+  -- Current facility (admitted to)
+  Facility_ID    INT,
+
   FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE CASCADE,
   FOREIGN KEY (Emergency_ID, Zone_No)
     REFERENCES Evacuation_Zone(Emergency_ID, Zone_No) ON DELETE SET NULL,
@@ -205,7 +212,10 @@ CREATE TABLE Vehicle (
   Plate_Number VARCHAR(20) UNIQUE,
   Vehicle_Type VARCHAR(50),
   Seats        INT CHECK (Seats >= 0),
-  Fuel_Level   INT CHECK (Fuel_Level BETWEEN 0 AND 100),   -- percent
+
+  -- Percent
+  Fuel_Level   INT CHECK (Fuel_Level BETWEEN 0 AND 100),
+
   FOREIGN KEY (Resource_ID) REFERENCES Resource(Resource_ID) ON DELETE CASCADE
 );
 
@@ -285,7 +295,10 @@ CREATE TABLE Dispatch_Assignment (
   Priority           ENUM('Low','Medium','High','Critical') NOT NULL DEFAULT 'Medium',
   Status             ENUM('Assigned','En Route','On Scene','Completed','Cancelled') NOT NULL DEFAULT 'Assigned',
   Assigned_Date      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ETA                INT,               -- minutes
+
+  -- In minutes
+  ETA                INT,
+
   Is_Sys_Recommended BOOLEAN NOT NULL DEFAULT FALSE,
   Team_ID            INT NOT NULL,
   Dispatcher_ID      INT NOT NULL,

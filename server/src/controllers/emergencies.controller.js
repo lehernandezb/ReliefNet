@@ -9,7 +9,6 @@ export async function list(req, res) {
   res.json(await q.listEmergencies({ includeResolved: req.query.all === 'true' }));
 }
 
-/** One emergency with its zones, timeline and assignments */
 export async function getOne(req, res) {
   const id = Number(req.params.id);
   const emergency = await q.getEmergency(id);
@@ -25,7 +24,6 @@ export async function getOne(req, res) {
 
 const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 
-/** Shared checks for create and edit. Only checks the fields that were sent. */
 function checkEmergencyFields({ name, type, priority, latitude, longitude }) {
   if (name !== undefined && !String(name).trim()) throw new HttpError(400, 'Name cannot be empty');
   if (type !== undefined && !String(type).trim()) throw new HttpError(400, 'Type cannot be empty');
@@ -56,7 +54,6 @@ export async function update(req, res) {
   res.json({ ok: true });
 }
 
-/** Dispatcher posts a status update; optionally changes the emergency's status too */
 export async function addUpdate(req, res) {
   const emergencyId = Number(req.params.id);
   const { newStatus, notes } = req.body;
@@ -86,12 +83,12 @@ function checkZoneBody({ status, estPopulation }) {
   }
 }
 
-/** Timeline entry when a zone goes Mandatory */
 function logMandatory(conn, req, emergencyId, zoneName) {
   return q.addStatusUpdate(conn, {
     emergencyId,
     newStatus: 'Mandatory evacuation',
     notes: `Mandatory evacuation ordered for ${zoneName}`,
+
     // Dispatcher_ID references Dispatcher, so an Admin's change is logged as "system"
     dispatcherId: req.user.role === 'Dispatcher' ? req.user.userId : null,
   });

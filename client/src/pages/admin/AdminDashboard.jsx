@@ -405,9 +405,7 @@ function FacilitiesTab() {
   const [error, setError] = useState('')
   const [tableError, setTableError] = useState('')
 
-  // Zones belong to an emergency (weak entity), so only load them once one is picked.
-  // Only use the response if it is for the emergency picked now: when switching quickly,
-  // an older, slower response could otherwise show the previous emergency's zones.
+  // Ignore a stale response if the picked emergency changed while it loaded
   const emergency = useApi(form.emergencyId ? `/emergencies/${form.emergencyId}` : null)
   const zones = emergency.data && String(emergency.data.Emergency_ID) === form.emergencyId
     ? emergency.data.zones || []
@@ -549,7 +547,6 @@ function FacilitiesTab() {
   )
 }
 
-/** Number input that saves to PATCH /facilities/:id/hospital on blur or Enter */
 function HospitalStat({ facility, field, apiField, onSaved, onError }) {
   const value = facility[field]
 
@@ -589,7 +586,9 @@ function TeamMembersPanel({ team, onChange, onClose }) {
     try {
       await action()
       members.reload()
-      onChange() // refresh member count and leader name in the teams table
+
+      // Refresh member count and leader name in the teams table
+      onChange()
     } catch (err) {
       setError(err.message)
     }

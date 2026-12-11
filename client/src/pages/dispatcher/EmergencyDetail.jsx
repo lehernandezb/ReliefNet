@@ -26,6 +26,7 @@ export default function EmergencyDetail() {
   if (emergency.error) return <div className="page"><p className="error">{emergency.error}</p></div>
   if (!emergency.data) return <div className="page"><p className="muted">Loading…</p></div>
   const e = emergency.data
+
   // Highlight whichever update has the highest sequence number
   const latestIndex = e.updates.reduce((best, u, i, all) => (u.Update_Seq > all[best].Update_Seq ? i : best), 0)
 

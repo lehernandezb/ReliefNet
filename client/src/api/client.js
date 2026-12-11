@@ -1,8 +1,3 @@
-// Small fetch wrapper: adds the JWT, parses JSON, throws readable errors.
-//   import { api } from '../api/client';
-//   const emergencies = await api.get('/emergencies');
-//   await api.post('/help-requests', { type, emergencyId });
-
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'reliefnet_token';
 
@@ -31,6 +26,7 @@ async function request(method, path, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) tokenStore.clear();
+
     // Vite returns an empty 500 when the Express server isn't running
     throw new Error(data.error || (res.status >= 500
       ? 'Cannot reach the API — is the server running? (npm run server)'

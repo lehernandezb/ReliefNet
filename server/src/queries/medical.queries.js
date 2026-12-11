@@ -1,6 +1,5 @@
 import { pool } from '../db.js';
 
-/** A person's medical records, newest first, with the name of the facility holding each one */
 export async function listMedical(personId) {
   const [rows] = await pool.query(
     `SELECT m.Info_Number, m.Medical_Condition, m.Allergy, m.Medication, m.Mobility_Needs,
@@ -14,11 +13,7 @@ export async function listMedical(personId) {
   return rows;
 }
 
-/**
- * Weak entity insert: Info_Number is the next number for THIS person (1, 2, 3, ... per person).
- * Run inside withTransaction.
- * Returns null if the person doesn't exist.
- */
+// Weak entity: Info_Number is per person
 export async function addMedical(conn, personId, { medicalCondition, allergy, medication, mobilityNeeds }) {
   // Lock the owner row first. This makes two dispatchers adding a record for the same
   // person take turns, even when the person has no records yet (MAX() has no rows to lock then).

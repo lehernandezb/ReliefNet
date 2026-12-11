@@ -1,7 +1,7 @@
 import { HttpError } from '../middleware/errorHandler.js';
 import * as q from '../queries/helpRequests.queries.js';
 
-/** Clients only see their own requests; dispatchers/admins see everything */
+// Clients only see their own requests; dispatchers/admins see everything
 export async function list(req, res) {
   const clientId = req.user.role === 'Client' ? req.user.userId : undefined;
   res.json(await q.listHelpRequests({ clientId, status: req.query.status }));

@@ -1,6 +1,5 @@
 import { pool } from '../db.js';
 
-/** All resources with their subtype (Vehicle | Equipment) and owner name (Agency | Volunteer) */
 export async function listResources({ availableOnly = false } = {}) {
   const [rows] = await pool.query(
     `SELECT r.Resource_ID, r.Name, r.Location, r.Owner_ID,
@@ -23,10 +22,7 @@ export async function listResources({ availableOnly = false } = {}) {
   return availableOnly ? rows.filter((r) => !r.In_Use) : rows;
 }
 
-/**
- * Disjoint specialization insert: Resource + exactly one of Vehicle / Equipment.
- * Call inside a transaction.
- */
+// Disjoint specialization: Resource + Vehicle or Equipment
 export async function createResource(conn, { name, location, ownerId, kind, vehicle, equipment }) {
   const [result] = await conn.query(
     'INSERT INTO Resource (Name, Location, Owner_ID) VALUES (?, ?, ?)',
@@ -50,8 +46,7 @@ export async function createResource(conn, { name, location, ownerId, kind, vehi
   return id;
 }
 
-
-/** Union of Agency and Volunteer owners, for the "Owner" dropdown */
+// Union of Agency and Volunteer owners, for the "Owner" dropdown
 export async function listResourceOwners() {
   const [rows] = await pool.query(
     `SELECT ro.Owner_ID,

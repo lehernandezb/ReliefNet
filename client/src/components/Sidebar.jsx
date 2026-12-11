@@ -32,6 +32,7 @@ const LINKS = {
 export default function Sidebar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+
   // Staff can open an emergency's page; clients only see the list
   const canOpen = user.role !== 'Client'
 
@@ -78,10 +79,6 @@ export default function Sidebar() {
   )
 }
 
-/**
- * Every active or contained emergency, most urgent first; the bar colour is the priority.
- * Staff get links to each emergency's page, clients a read-only list.
- */
 function EmergencyList({ canOpen }) {
   const emergencies = useApi('/emergencies')
   const { pathname } = useLocation()

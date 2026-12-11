@@ -1,10 +1,3 @@
-/**
- * Simple reusable table.
- *   <DataTable rows={teams} columns={[
- *     { key: 'Team_Name', label: 'Team' },
- *     { key: 'Status', label: 'Status', render: (r) => <StatusBadge value={r.Status} /> },
- *   ]} />
- */
 export default function DataTable({ rows, columns, empty = 'Nothing here yet.' }) {
   if (!rows?.length) return <p className="empty">{empty}</p>
 

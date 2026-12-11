@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { HttpError } from './errorHandler.js';
 
-/** Reads "Authorization: Bearer <token>" and sets req.user = { userId, personId, username, role } */
+// Reads "Authorization: Bearer <token>" and sets req.user = { userId, personId, username, role }
 export function authenticate(req, _res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;

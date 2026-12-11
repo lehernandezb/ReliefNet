@@ -16,7 +16,7 @@ export async function listResponders() {
   return rows;
 }
 
-/** Specialization insert: Person first, then Responder with the same ID (transaction) */
+// Specialization insert: Person first, then Responder with the same ID (transaction)
 export async function createResponder(conn, { firstName, lastName, phone, email, certification, rankTitle, agencyId }) {
   const [person] = await conn.query(
     'INSERT INTO Person (First_Name, Last_Name, Phone, Email) VALUES (?, ?, ?, ?)',

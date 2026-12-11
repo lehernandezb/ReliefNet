@@ -1,6 +1,6 @@
 import { pool } from '../db.js';
 
-/** Facilities with subtype (Shelter | Hospital) and spaces left */
+// Facilities with subtype (Shelter | Hospital) and spaces left
 export async function listFacilities() {
   const [rows] = await pool.query(
     `SELECT f.*,
@@ -16,11 +16,6 @@ export async function listFacilities() {
   return rows;
 }
 
-/**
- * Change occupancy by +/- n. Run inside withTransaction. The CHECK constraint rejects going
- * over Max_Capacity. Occupancy can't drop below the victims admitted there, or discharging
- * them later would push it negative. Returns null if the facility doesn't exist.
- */
 export async function adjustOccupancy(conn, facilityId, delta) {
   const [[facility]] = await conn.query(
     'SELECT Current_Occupancy FROM Facility WHERE Facility_ID = ? FOR UPDATE',
@@ -43,7 +38,7 @@ export async function adjustOccupancy(conn, facilityId, delta) {
   return {};
 }
 
-/** Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction. */
+// Facility (superclass) + exactly one of Shelter | Hospital (disjoint). Run inside withTransaction.
 export async function createFacility(conn, {
   name, address, maxCapacity, currentOccupancy, staffNumber,
   emergencyId, zoneNo, kind, shelter, hospital,
@@ -72,7 +67,6 @@ export async function createFacility(conn, {
   return id;
 }
 
-/** Is (emergencyId, zoneNo) a real evacuation zone? (composite key of the weak entity) */
 export async function zoneExists(emergencyId, zoneNo) {
   const [rows] = await pool.query(
     'SELECT 1 FROM Evacuation_Zone WHERE Emergency_ID = ? AND Zone_No = ?',
@@ -86,7 +80,7 @@ export async function updateHospital(facilityId, { erWaitTime, bedsAvailable }) 
   const params = [];
   if (erWaitTime !== undefined) { sets.push('ER_Wait_Time = ?'); params.push(erWaitTime); }
   if (bedsAvailable !== undefined) { sets.push('Beds_Available = ?'); params.push(bedsAvailable); }
-  if (sets.length === 0) return null; // nothing to update
+  if (sets.length === 0) return null;
 
   const [result] = await pool.query(
     `UPDATE Hospital SET ${sets.join(', ')} WHERE Facility_ID = ?`,

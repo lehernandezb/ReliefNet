@@ -22,7 +22,6 @@ export async function createTeam({ teamName, specialty, agencyId, location, lati
   return result.insertId;
 }
 
-/** Lock the team and count its active assignments (call inside a transaction) */
 export async function getTeamForUpdate(conn, teamId) {
   const [rows] = await conn.query(
     `SELECT t.Team_ID, t.Status,
@@ -36,7 +35,6 @@ export async function getTeamForUpdate(conn, teamId) {
   return rows[0];
 }
 
-/** Partial update: fields left undefined keep their current value */
 export async function updateTeam(conn, teamId, { teamName, specialty, status, location, latitude, longitude, size }) {
   await conn.query(
     `UPDATE Response_Team
@@ -68,7 +66,6 @@ export async function listMembers(teamId) {
   return rows;
 }
 
-/** Lock the team row and read its current leader and agency (call inside a transaction) */
 export async function lockTeam(conn, teamId) {
   const [rows] = await conn.query(
     'SELECT Team_ID, Leader_ID, Agency_ID FROM Response_Team WHERE Team_ID = ? FOR UPDATE',
@@ -77,7 +74,6 @@ export async function lockTeam(conn, teamId) {
   return rows[0];
 }
 
-/** The responder's agency, to check they can join a team (undefined if not a responder) */
 export async function getResponder(conn, personId) {
   const [rows] = await conn.query(
     'SELECT Person_ID, Agency_ID FROM Responder WHERE Person_ID = ?',
@@ -98,7 +94,7 @@ export async function removeMember(conn, teamId, personId) {
   return result.affectedRows;
 }
 
-/** A leader must be a member: add them (if needed), then set Leader_ID (call inside a transaction) */
+// A leader must be a member: add them (if needed), then set Leader_ID (call inside a transaction)
 export async function setLeader(conn, teamId, personId) {
   await conn.query('INSERT IGNORE INTO Team_Member (Person_ID, Team_ID) VALUES (?, ?)', [personId, teamId]);
   await conn.query('UPDATE Response_Team SET Leader_ID = ? WHERE Team_ID = ?', [personId, teamId]);

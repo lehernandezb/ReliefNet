@@ -1,4 +1,3 @@
-/** ReliefNet mark: an "R" monogram on a solid tile */
 export default function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">

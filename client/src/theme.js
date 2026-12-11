@@ -1,5 +1,3 @@
-// Light / dark mode. The choice is saved in this browser and applied by
-// setting data-theme on <html>; the colours themselves live in index.css.
 const KEY = 'reliefnet_theme'
 
 export const THEMES = [

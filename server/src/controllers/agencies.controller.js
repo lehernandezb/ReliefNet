@@ -50,7 +50,6 @@ export async function remove(req, res) {
     try {
       await q.deleteAgency(conn, id, info.Owner_ID);
     } catch (err) {
-      // Safety net for anything else that references the agency (the counts above cover the known ones)
       if (err.code === 'ER_ROW_IS_REFERENCED_2') {
         throw new HttpError(409, 'Agency is still referenced by other records. Reassign or delete them first.');
       }

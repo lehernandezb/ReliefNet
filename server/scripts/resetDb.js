@@ -1,5 +1,4 @@
 // Rebuilds the database from scratch: schema.sql -> triggers.sql -> seed.sql
-// Usage (from /server):  npm run db:reset
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +31,7 @@ try {
 
   console.log('-> triggers.sql');
   await conn.query(`USE ${process.env.DB_NAME || 'reliefnet'}`);
+
   // Triggers have BEGIN...END bodies, so send them one at a time
   const triggers = (await read('triggers.sql'))
     .split('-- ;;')

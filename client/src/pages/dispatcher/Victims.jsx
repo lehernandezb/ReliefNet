@@ -12,14 +12,16 @@ const STATUSES = ['Missing', 'Located', 'Evacuated']
 export default function Victims() {
   const [emergencyId, setEmergencyId] = useState('')
   const victims = useApi(emergencyId ? `/victims?emergencyId=${emergencyId}` : '/victims')
+
   // Unfiltered list, so the add form knows every person who is already a victim
   const allVictims = useApi('/victims')
   const emergencies = useApi('/emergencies')
   const facilities = useApi('/facilities')
   const [error, setError] = useState('')
-  const [medicalFor, setMedicalFor] = useState(null) // victim whose medical panel is open
 
-  // Every row action: call the API, show any error, then reload victims and facility space
+  // Victim whose medical panel is open
+  const [medicalFor, setMedicalFor] = useState(null)
+
   async function run(action) {
     setError('')
     try {

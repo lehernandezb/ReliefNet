@@ -1,6 +1,6 @@
 import { pool } from '../db.js';
 
-/** Find a user by username, and work out their role from the disjoint subclass tables */
+// Find a user by username, and work out their role from the disjoint subclass tables
 export async function findUserByUsername(username) {
   const [rows] = await pool.query(
     `SELECT u.User_ID, u.Username, u.Password_Hash, u.Person_ID,
@@ -21,7 +21,7 @@ export async function findUserByUsername(username) {
   return rows[0];
 }
 
-/** Register a new public Client: Person -> System_User -> Client (call inside a transaction) */
+// Register a new public Client: Person -> System_User -> Client (call inside a transaction)
 export async function createClientUser(conn, { firstName, lastName, email, phone, username, passwordHash }) {
   const [person] = await conn.query(
     'INSERT INTO Person (First_Name, Last_Name, Email, Phone) VALUES (?, ?, ?, ?)',

@@ -1,6 +1,5 @@
 import { pool } from '../db.js';
 
-/** Every volunteer with their emergencies (one string) and how many resources they own */
 export async function listVolunteers() {
   const [rows] = await pool.query(
     `SELECT v.Person_ID,
@@ -19,10 +18,7 @@ export async function listVolunteers() {
   return rows;
 }
 
-/**
- * Person (superclass) -> Resource_Owner (union category) -> Volunteer (subclass).
- * Run inside withTransaction so a failure part-way leaves nothing behind.
- */
+// Person -> Resource_Owner (union category) -> Volunteer
 export async function createVolunteer(conn, { firstName, lastName, phone, email, skills, hasVehicle, availability }) {
   const [person] = await conn.query(
     'INSERT INTO Person (First_Name, Last_Name, Phone, Email) VALUES (?, ?, ?, ?)',
@@ -37,7 +33,6 @@ export async function createVolunteer(conn, { firstName, lastName, phone, email,
   return person.insertId;
 }
 
-/** Only update the fields that were sent. Returns false if no such volunteer. */
 export async function updateVolunteer(personId, { availability, skills, hasVehicle, evacStatus }) {
   const fields = { Availability: availability, Skills: skills, Has_Vehicle: hasVehicle, Evac_Status: evacStatus };
   const sets = Object.entries(fields).filter(([, value]) => value !== undefined);
@@ -50,7 +45,6 @@ export async function updateVolunteer(personId, { availability, skills, hasVehic
   return result.affectedRows > 0;
 }
 
-/** M:N insert. A duplicate hits the (Person_ID, Emergency_ID) primary key -> 409 via errorHandler */
 export async function assignToEmergency(personId, emergencyId) {
   await pool.query(
     'INSERT INTO Volunteer_Emergency (Person_ID, Emergency_ID) VALUES (?, ?)',

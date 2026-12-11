@@ -1,4 +1,3 @@
-// Colour-coded pill for any status / priority value
 const TONE = {
   Critical: 'red', High: 'orange', Medium: 'yellow', Low: 'gray',
   Active: 'red', Contained: 'orange', Resolved: 'green',

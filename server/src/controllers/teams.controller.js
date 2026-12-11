@@ -8,7 +8,6 @@ export async function list(_req, res) {
 
 const SETTABLE_STATUSES = ['Available', 'Off Duty'];
 
-/** Shared checks for create and update (fields left out are skipped) */
 function checkTeamBody({ teamName, size, latitude, longitude }) {
   if (teamName !== undefined && !String(teamName).trim()) {
     throw new HttpError(400, 'teamName cannot be blank');
@@ -24,7 +23,7 @@ function checkTeamBody({ teamName, size, latitude, longitude }) {
   }
 }
 
-/** Team members (and leaders) must work for the agency that owns the team */
+// Team members (and leaders) must work for the agency that owns the team
 async function checkSameAgency(conn, team, personId) {
   const responder = await q.getResponder(conn, personId);
   if (!responder) throw new HttpError(404, 'Responder not found');

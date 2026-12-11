@@ -1,9 +1,5 @@
 import { pool } from '../db.js';
 
-/**
- * Every victim with names for their emergency, zone and facility.
- * LEFT JOINs because a victim may have no emergency, zone or facility yet.
- */
 export async function listVictims({ emergencyId } = {}) {
   const params = [];
   let where = '';
@@ -31,7 +27,7 @@ export async function listVictims({ emergencyId } = {}) {
   return rows;
 }
 
-/** Brand-new person who is a victim: Person (superclass) -> Victim (subclass). Run in withTransaction. */
+// Brand-new person who is a victim: Person (superclass) -> Victim (subclass). Run in withTransaction.
 export async function createVictim(conn, { firstName, lastName, dob, phone, address, ...victim }) {
   const [person] = await conn.query(
     'INSERT INTO Person (First_Name, Last_Name, DOB, Phone, Address) VALUES (?, ?, ?, ?, ?)',
@@ -41,10 +37,7 @@ export async function createVictim(conn, { firstName, lastName, dob, phone, addr
   return person.insertId;
 }
 
-/**
- * Existing person (e.g. a volunteer) becomes a victim too: overlapping specialization.
- * Unknown person -> FK error (400). Already a victim -> duplicate key (409).
- */
+// Overlapping specialization: an existing person (e.g. a volunteer) becomes a victim too
 export async function makeExistingPersonVictim(personId, victim) {
   await insertVictimRow(pool, personId, victim);
 }
@@ -57,7 +50,6 @@ async function insertVictimRow(db, personId, { evacStatus, lastKnownLoc, emergen
   );
 }
 
-/** Only the fields that were sent change. Facility_ID is left to admit/discharge (#8). */
 export async function updateVictim(personId, { evacStatus, lastKnownLoc, emergencyId, zoneNo }) {
   const fields = { Evac_Status: evacStatus, Last_Known_Loc: lastKnownLoc, Emergency_ID: emergencyId, Zone_No: zoneNo };
   const sets = Object.entries(fields).filter(([, value]) => value !== undefined);
@@ -74,14 +66,7 @@ export async function updateVictim(personId, { evacStatus, lastKnownLoc, emergen
   return result.affectedRows > 0;
 }
 
-/**
- * Admit a victim to a facility, or move them from one facility to another.
- * Run inside withTransaction. FOR UPDATE locks the rows until COMMIT, so two dispatchers
- * can't both take the last space in the same facility at the same moment.
- * Returns null if the person isn't a victim.
- */
 export async function admitVictim(conn, personId, facilityId) {
-  // 1. Lock the victim row and read their current facility
   const [[victim]] = await conn.query(
     'SELECT Facility_ID FROM Victim WHERE Person_ID = ? FOR UPDATE',
     [personId]
@@ -90,8 +75,7 @@ export async function admitVictim(conn, personId, facilityId) {
   const oldFacilityId = victim.Facility_ID;
   if (oldFacilityId === facilityId) return { error: 'Victim is already admitted to that facility' };
 
-  // 2. Lock the new (and old) facility rows. Always lock in ID order so two moves in
-  //    opposite directions can't wait on each other forever (deadlock).
+  // Lock facilities in ID order so two opposite moves can't deadlock
   const ids = oldFacilityId ? [oldFacilityId, facilityId] : [facilityId];
   const [facilities] = await conn.query(
     'SELECT Facility_ID, Max_Capacity, Current_Occupancy FROM Facility WHERE Facility_ID IN (?) ORDER BY Facility_ID FOR UPDATE',
@@ -101,7 +85,6 @@ export async function admitVictim(conn, personId, facilityId) {
   if (!target) return { error: 'Facility not found', status: 404 };
   if (target.Current_Occupancy >= target.Max_Capacity) return { error: 'Facility is full' };
 
-  // 3. Free the old space, 4. take the new one, 5. point the victim at the new facility
   if (oldFacilityId) {
     await conn.query('UPDATE Facility SET Current_Occupancy = Current_Occupancy - 1 WHERE Facility_ID = ?', [oldFacilityId]);
   }
@@ -113,7 +96,6 @@ export async function admitVictim(conn, personId, facilityId) {
   return { oldFacilityId, facilityId };
 }
 
-/** Discharge: free their space, clear the facility, mark Evacuated. Run inside withTransaction. */
 export async function dischargeVictim(conn, personId) {
   const [[victim]] = await conn.query(
     'SELECT Facility_ID FROM Victim WHERE Person_ID = ? FOR UPDATE',
@@ -140,13 +122,12 @@ export async function dischargeVictim(conn, personId) {
   return { facilityId: victim.Facility_ID };
 }
 
-/** Victim.Emergency_ID has no FK of its own (only the composite one to the zone), so check it here. */
+// Victim.Emergency_ID has no FK of its own (only the composite one to the zone), so check it here.
 export async function emergencyExists(emergencyId) {
   const [rows] = await pool.query('SELECT 1 FROM Emergency WHERE Emergency_ID = ?', [emergencyId]);
   return rows.length > 0;
 }
 
-/** Current Evac_Status, or null if the person isn't a victim. */
 export async function getVictimStatus(personId) {
   const [rows] = await pool.query('SELECT Evac_Status FROM Victim WHERE Person_ID = ?', [personId]);
   return rows[0]?.Evac_Status ?? null;

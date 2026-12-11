@@ -10,7 +10,6 @@ export default function Volunteers() {
   const emergencies = useApi('/emergencies')
   const [error, setError] = useState('')
 
-  // Every action follows the same shape: call the API, show any error, reload the table
   async function run(action) {
     setError('')
     try {
