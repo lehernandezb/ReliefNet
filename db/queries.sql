@@ -1,7 +1,4 @@
--- =====================================================================
 -- Showcase queries for the report / demo.
--- "?" marks a parameter.
--- =====================================================================
 USE reliefnet;
 
 -- Q1. Recommend the closest available teams for an emergency (ETA, minutes)

@@ -1,27 +1,11 @@
--- =====================================================================
--- ReliefNet — CPSC 471 Group 38
--- Schema built from 471-Project-RM-Group-38.pdf
---
--- Changes from the RM:
---   1. Team_Member (Responder <-> Response_Team, M:N per EERD) replaces Responder.Team_ID
---   2. Volunteer_Emergency (Volunteer <-> Emergency, M:N per EERD) added
---   3. System_User gets Password_Hash (needed for login)
---   4. Emergency + Response_Team get Latitude/Longitude (needed for ETA recommendation)
---   5. Renamed MySQL reserved words: Responder.Rank -> Rank_Title,
---      Shelter.Accessible -> Is_Accessible,
---      Medical_Info.Condition -> Medical_Condition
---   6. Fixed typo: Is_Sys_Recommened -> Is_Sys_Recommended
---   7. Group decisions: Admin has one Agency_ID; Victim.Facility_ID = current facility only;
---   Medical_Info.Facility_ID = facility holding the record.
--- =====================================================================
+
+-- Schema built from EERD and RM
 
 DROP DATABASE IF EXISTS reliefnet;
 CREATE DATABASE reliefnet;
 USE reliefnet;
 
--- ---------------------------------------------------------------------
 -- People
--- ---------------------------------------------------------------------
 CREATE TABLE Person (
   Person_ID   INT AUTO_INCREMENT PRIMARY KEY,
   First_Name  VARCHAR(50)  NOT NULL,
@@ -67,9 +51,7 @@ CREATE TABLE Responder (
   FOREIGN KEY (Agency_ID) REFERENCES Agency(Agency_ID) ON DELETE SET NULL
 );
 
--- ---------------------------------------------------------------------
 -- Response teams
--- ---------------------------------------------------------------------
 CREATE TABLE Response_Team (
   Team_ID   INT AUTO_INCREMENT PRIMARY KEY,
   Team_Name VARCHAR(100) NOT NULL,
@@ -96,9 +78,7 @@ CREATE TABLE Team_Member (
   FOREIGN KEY (Team_ID)   REFERENCES Response_Team(Team_ID) ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
 -- Emergencies, zones, facilities
--- ---------------------------------------------------------------------
 CREATE TABLE Emergency (
   Emergency_ID INT AUTO_INCREMENT PRIMARY KEY,
   Name         VARCHAR(100) NOT NULL,
@@ -196,9 +176,7 @@ CREATE TABLE Volunteer_Emergency (
   FOREIGN KEY (Emergency_ID) REFERENCES Emergency(Emergency_ID) ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
 -- Resources (disjoint: Vehicle | Equipment)
--- ---------------------------------------------------------------------
 CREATE TABLE Resource (
   Resource_ID INT AUTO_INCREMENT PRIMARY KEY,
   Name        VARCHAR(100) NOT NULL,
@@ -227,9 +205,7 @@ CREATE TABLE Equipment (
   FOREIGN KEY (Resource_ID) REFERENCES Resource(Resource_ID) ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
 -- System users (disjoint: Admin | Dispatcher | Client)
--- ---------------------------------------------------------------------
 CREATE TABLE System_User (
   User_ID       INT AUTO_INCREMENT PRIMARY KEY,
   Username      VARCHAR(50)  NOT NULL UNIQUE,
@@ -261,9 +237,7 @@ CREATE TABLE Client (
   FOREIGN KEY (User_ID) REFERENCES System_User(User_ID) ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
 -- Operations
--- ---------------------------------------------------------------------
 -- Weak entity: owner Emergency, partial key Update_Seq
 CREATE TABLE Status_Update (
   Emergency_ID  INT,

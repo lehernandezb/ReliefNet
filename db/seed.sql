@@ -1,13 +1,7 @@
--- =====================================================================
--- Sample data for development and the demo (Calgary-based scenario).
--- All seeded users have the password: password123
---   admin       -> Admin
---   dispatcher  -> Dispatcher
---   client      -> Client
--- =====================================================================
+
 USE reliefnet;
 
--- People ---------------------------------------------------------------
+-- People 
 INSERT INTO Person (Person_ID, First_Name, Last_Name, Phone, Email, DOB, Address) VALUES
  (1,  'Alice',  'Morgan',  '403-555-0101', 'alice@reliefnet.ca',  '1985-03-12', '100 Admin Way SW, Calgary'),
  (2,  'Dan',    'Patel',   '403-555-0102', 'dan@reliefnet.ca',    '1990-07-01', '200 Dispatch Rd NE, Calgary'),
@@ -20,7 +14,7 @@ INSERT INTO Person (Person_ID, First_Name, Last_Name, Phone, Email, DOB, Address
  (9,  'Grace',  'Lee',     '403-555-0109', NULL,                  '1950-04-04', '12 Riverfront Ave SE, Calgary'),
  (10, 'Tom',    'Brooks',  '403-555-0110', NULL,                  '1977-12-12', '30 9 Ave SE, Calgary');
 
--- Resource owners (union of Agency | Volunteer) ------------------------
+-- Resource owners (union of Agency | Volunteer) 
 INSERT INTO Resource_Owner (Owner_ID) VALUES (1), (2), (3);
 
 INSERT INTO Agency (Agency_ID, Name, Type, Contact, Owner_ID) VALUES
@@ -36,7 +30,7 @@ INSERT INTO Responder (Person_ID, Certification, Rank_Title, Agency_ID) VALUES
  (6, 'Advanced Care Paramedic', 'Supervisor', 2),
  (7, 'Primary Care Paramedic',  'Paramedic',  2);
 
--- Teams (lat/lng used by the ETA recommendation) -----------------------
+-- Teams (lat/lng used by the ETA recommendation) 
 INSERT INTO Response_Team (Team_ID, Team_Name, Specialty, Status, Location, Latitude, Longitude, Size, Leader_ID, Agency_ID) VALUES
  (1, 'Engine 7',       'Fire',        'Available', 'Station 7, Downtown',   51.044700, -114.071900, 4, 4, 1),
  (2, 'Rescue Squad 3', 'Water Rescue','Available', 'Station 3, NW',         51.087000, -114.130000, 6, 5, 1),
@@ -45,7 +39,7 @@ INSERT INTO Response_Team (Team_ID, Team_Name, Specialty, Status, Location, Lati
 INSERT INTO Team_Member (Person_ID, Team_ID) VALUES
  (4, 1), (5, 2), (5, 1), (6, 3), (7, 3);
 
--- Emergencies ----------------------------------------------------------
+-- Emergencies
 INSERT INTO Emergency (Emergency_ID, Name, Type, Priority, Status, Location, Latitude, Longitude, Start_Time) VALUES
  (1, 'Bow River Flood',       'Flood',     'High',     'Active', 'East Village / Inglewood', 51.045000, -114.050000, '2026-11-08 06:30:00'),
  (2, 'Nose Hill Grass Fire',  'Wildfire',  'Critical', 'Active', 'Nose Hill Park',           51.110000, -114.110000, '2026-11-09 14:10:00');
@@ -55,7 +49,7 @@ INSERT INTO Evacuation_Zone (Emergency_ID, Zone_No, Name, Status, Est_Population
  (1, 2, 'Inglewood',     'Advisory',  4200),
  (2, 1, 'Edgemont South','Advisory',  2800);
 
--- Facilities -----------------------------------------------------------
+-- Facilities 
 INSERT INTO Facility (Facility_ID, Name, Address, Max_Capacity, Current_Occupancy, Staff_Number, Emergency_ID, Zone_No) VALUES
  (1, 'Genesis Centre Shelter',  '7555 Falconridge Blvd NE', 400, 120, 25, NULL, NULL),
  (2, 'Inglewood Community Hall','1740 24 Ave SE',           80,  60,  6, 1,    2),
@@ -68,7 +62,7 @@ INSERT INTO Shelter (Facility_ID, Is_Accessible, Has_Food, Pet_Friendly) VALUES
 INSERT INTO Hospital (Facility_ID, ER_Wait_Time, Beds_Available) VALUES
  (3, 95, 42);
 
--- Victims + medical info ----------------------------------------------
+-- Victims + medical info
 INSERT INTO Victim (Person_ID, Evac_Status, Last_Known_Loc, Emergency_ID, Zone_No, Facility_ID) VALUES
  (9,  'Admitted', 'Riverfront Ave SE', 1, 1, 1),
  (10, 'Missing',  '9 Ave SE',          1, 1, NULL);
@@ -78,7 +72,7 @@ INSERT INTO Medical_Info (Person_ID, Info_Number, Medical_Condition, Allergy, Me
 
 INSERT INTO Volunteer_Emergency (Person_ID, Emergency_ID) VALUES (8, 1);
 
--- Resources ------------------------------------------------------------
+-- Resources 
 INSERT INTO Resource (Resource_ID, Name, Location, Owner_ID) VALUES
  (1, 'Pumper Truck 7',   'Station 7',          1),
  (2, 'Rescue Boat 3',    'Station 3',          1),
@@ -97,7 +91,7 @@ INSERT INTO Equipment (Resource_ID, Equipment_Type, Quantity, Is_Medical) VALUES
  (4, 'Sandbags', 500, FALSE),
  (5, 'Defibrillator', 2, TRUE);
 
--- System users (password for all: password123) ------------------------
+-- System users (password for all: password123) 
 INSERT INTO System_User (User_ID, Username, Password_Hash, Person_ID) VALUES
  (1, 'admin',      '$2a$10$zw.mBBV4NgNUdvrSE.hVde9z0TeE002ABneXKK5quNJiEzgefE30C', 1),
  (2, 'dispatcher', '$2a$10$zw.mBBV4NgNUdvrSE.hVde9z0TeE002ABneXKK5quNJiEzgefE30C', 2),
@@ -107,7 +101,7 @@ INSERT INTO Admin (User_ID, Clearance, Agency_ID) VALUES (1, 3, 1);
 INSERT INTO Dispatcher (User_ID, Console_ID, Agency_ID) VALUES (2, 'C-01', 1);
 INSERT INTO Client (User_ID, Client_Type) VALUES (3, 'Public');
 
--- Operations -----------------------------------------------------------
+-- Operations 
 INSERT INTO Status_Update (Emergency_ID, Update_Seq, New_Status, Notes, Time_Stamp, Dispatcher_ID) VALUES
  (1, 1, 'Active',   'River levels exceeded flood stage.',          '2026-11-08 06:35:00', 2),
  (1, 2, 'Active',   'Mandatory evacuation ordered for East Village.', '2026-11-08 08:00:00', 2),

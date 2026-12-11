@@ -1,7 +1,3 @@
--- =====================================================================
--- Triggers that enforce EERD constraints MySQL can't express with
--- CHECK / FK alone. Run after schema.sql.
--- =====================================================================
 
 -- Disjoint: a Resource is a Vehicle OR Equipment, never both
 CREATE TRIGGER vehicle_disjoint BEFORE INSERT ON Vehicle
