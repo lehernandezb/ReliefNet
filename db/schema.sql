@@ -2,7 +2,7 @@
 -- ReliefNet — CPSC 471 Group 38
 -- Schema built from 471-Project-RM-Group-38.pdf
 --
--- Changes from the RM (discuss with the group, then update the RM/report):
+-- Changes from the RM:
 --   1. Team_Member (Responder <-> Response_Team, M:N per EERD) replaces Responder.Team_ID
 --   2. Volunteer_Emergency (Volunteer <-> Emergency, M:N per EERD) added
 --   3. System_User gets Password_Hash (needed for login)
@@ -11,10 +11,8 @@
 --      Shelter.Accessible -> Is_Accessible,
 --      Medical_Info.Condition -> Medical_Condition
 --   6. Fixed typo: Is_Sys_Recommened -> Is_Sys_Recommended
---   7. Group decisions: Admin has one Agency_ID; Victim.Facility_ID = current facility only; 
+--   7. Group decisions: Admin has one Agency_ID; Victim.Facility_ID = current facility only;
 --   Medical_Info.Facility_ID = facility holding the record.
---
--- Tables are created in dependency order (parents before children).
 -- =====================================================================
 
 DROP DATABASE IF EXISTS reliefnet;

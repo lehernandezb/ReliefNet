@@ -1,7 +1,5 @@
 -- =====================================================================
 -- Showcase queries for the report / demo.
--- The app runs these (parameterized) from server/src/queries/*.js —
--- keep this file in sync so the grader can read every query in one place.
 -- "?" marks a parameter.
 -- =====================================================================
 USE reliefnet;
