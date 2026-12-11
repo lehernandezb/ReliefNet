@@ -22,14 +22,13 @@ export async function createAgency(conn, { name, type, contact }) {
   return result.insertId;
 }
 
-/** Partial update: only the fields provided are changed */
 export async function updateAgency(agencyId, { name, type, contact }) {
   const sets = [];
   const params = [];
   if (name !== undefined)    { sets.push('Name = ?');    params.push(name); }
   if (type !== undefined)    { sets.push('Type = ?');    params.push(type || null); }
   if (contact !== undefined) { sets.push('Contact = ?'); params.push(contact || null); }
-  if (sets.length === 0) return null; // nothing to update
+  if (sets.length === 0) return null;
 
   const [result] = await pool.query(
     `UPDATE Agency SET ${sets.join(', ')} WHERE Agency_ID = ?`,
@@ -38,11 +37,6 @@ export async function updateAgency(agencyId, { name, type, contact }) {
   return result.affectedRows > 0;
 }
 
-/**
- * Owner_ID plus the counts that block a delete. Teams and dispatchers reference the agency
- * with no ON DELETE rule (RESTRICT), and resources reference its Resource_Owner row.
- * FOR UPDATE locks the agency row until the transaction ends. Call in a transaction.
- */
 export async function getAgencyDependents(conn, agencyId) {
   const [[row]] = await conn.query(
     `SELECT a.Owner_ID,

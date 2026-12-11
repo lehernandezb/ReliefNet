@@ -11,9 +11,6 @@ export async function list(req, res) {
   res.json(await q.listAssignments({ emergencyId }));
 }
 
-/**
- * Body: { emergencyId, teamId, priority, eta, isSysRecommended, resourceIds: [] }
- */
 export async function create(req, res) {
   const { emergencyId, teamId } = req.body;
   if (!emergencyId || !teamId) throw new HttpError(400, 'emergencyId and teamId are required');

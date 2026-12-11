@@ -11,17 +11,6 @@ export const pool = mysql.createPool({
   dateStrings: true, // return DATETIME as 'YYYY-MM-DD HH:MM:SS' strings
 });
 
-/**
- * Run several queries as one all-or-nothing transaction.
- *
- *   const id = await withTransaction(async (conn) => {
- *     await conn.query('INSERT ...');
- *     await conn.query('INSERT ...');
- *     return something;
- *   });
- *
- * If the callback throws, everything is rolled back.
- */
 export async function withTransaction(work) {
   const conn = await pool.getConnection();
   try {

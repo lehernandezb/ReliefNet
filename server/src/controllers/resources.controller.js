@@ -6,12 +6,6 @@ export async function list(req, res) {
   res.json(await q.listResources({ availableOnly: req.query.available === 'true' }));
 }
 
-/**
- * Body: { name, location, ownerId, kind: 'Vehicle' | 'Equipment',
- *         vehicle: { plateNumber, vehicleType, seats, fuelLevel },
- *         equipment: { equipmentType, quantity, isMedical } }
- */
-/** Optional whole number in [min, max]; null/undefined/'' means "not given" */
 function checkWhole(value, field, min, max = Infinity) {
   if (value === undefined || value === null || value === '') return;
   const n = Number(value);

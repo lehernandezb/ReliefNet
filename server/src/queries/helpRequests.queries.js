@@ -1,6 +1,5 @@
 import { pool } from '../db.js';
 
-/** clientId = only that client's requests; omit for all (dispatcher/admin view) */
 export async function listHelpRequests({ clientId, status } = {}) {
   const [rows] = await pool.query(
     `SELECT h.*, e.Name AS Emergency_Name,

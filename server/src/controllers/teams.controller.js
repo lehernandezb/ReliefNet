@@ -8,7 +8,6 @@ export async function list(_req, res) {
 
 const SETTABLE_STATUSES = ['Available', 'Off Duty'];
 
-/** Shared checks for create and update (fields left out are skipped) */
 function checkTeamBody({ teamName, size, latitude, longitude }) {
   if (teamName !== undefined && !String(teamName).trim()) {
     throw new HttpError(400, 'teamName cannot be blank');

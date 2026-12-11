@@ -51,7 +51,6 @@ export async function createEmergency({ name, type, priority, location, latitude
   return result.insertId;
 }
 
-/** Edit an emergency's details. Only the fields that were sent change; Status is changed through status updates. */
 export async function updateEmergency(id, { name, type, priority, location, latitude, longitude }) {
   const fields = { Name: name, Type: type, Priority: priority, Location: location, Latitude: latitude, Longitude: longitude };
   const sets = Object.entries(fields).filter(([, value]) => value !== undefined);
@@ -68,11 +67,7 @@ export async function updateEmergency(id, { name, type, priority, location, lati
   return result.affectedRows > 0;
 }
 
-/**
- * Weak entity insert: Update_Seq is the next number for THIS emergency.
- * Must run inside a transaction (FOR UPDATE locks the rows so two
- * dispatchers can't grab the same sequence number).
- */
+// Weak entity: Update_Seq is per emergency. FOR UPDATE stops two dispatchers taking the same number.
 export async function addStatusUpdate(conn, { emergencyId, newStatus, notes, dispatcherId }) {
   const [[{ nextSeq }]] = await conn.query(
     `SELECT COALESCE(MAX(Update_Seq), 0) + 1 AS nextSeq
@@ -87,9 +82,7 @@ export async function addStatusUpdate(conn, { emergencyId, newStatus, notes, dis
   return nextSeq;
 }
 
-/**
- * Weak entity insert: Zone_No is the next number for THIS emergency
- */
+// Weak entity: Zone_No is per emergency
 export async function addZone(conn, { emergencyId, name, status, estPopulation}) {
   const [[{ nextNo }]] = await conn.query(
     `SELECT COALESCE(MAX(Zone_No), 0) +1 AS nextNo
@@ -104,7 +97,6 @@ export async function addZone(conn, { emergencyId, name, status, estPopulation})
   return nextNo;
 }
 
-/** Lock one zone so a comparison can be made with its old status before updating */
 export async function getZoneForUpdate(conn, emergencyId, zoneNo) {
   const [rows] = await conn.query(
     'SELECT * FROM Evacuation_Zone WHERE Emergency_ID = ? AND Zone_No = ? FOR UPDATE',
@@ -113,7 +105,6 @@ export async function getZoneForUpdate(conn, emergencyId, zoneNo) {
   return rows[0];
 }
 
-/** Partial update: fields left undefined keep their current value */
 export async function updateZone(conn, emergencyId, zoneNo, { name, status, estPopulation }) {
   await conn.query(
     `UPDATE Evacuation_Zone

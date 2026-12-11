@@ -1,5 +1,4 @@
 // Rebuilds the database from scratch: schema.sql -> triggers.sql -> seed.sql
-// Usage (from /server):  npm run db:reset
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
